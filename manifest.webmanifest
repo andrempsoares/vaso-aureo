@@ -1,7 +1,7 @@
 {
-  "name": "Vaso áureo",
-  "short_name": "Vaso áureo",
-  "description": "Calculadora de proporção áurea para tornear vasos",
+  "name": "Marcupim Áurea Calc",
+  "short_name": "Áurea Calc",
+  "description": "Cálculo de proporção áurea para tornear vasos",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

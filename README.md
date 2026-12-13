@@ -1,6 +1,6 @@
-# Vaso áureo
+# Marcupim Áurea Calc
 
-Calculadora de proporção áurea para tornear vasos, com o logotipo MARCUPIM.
+Cálculo de proporção áurea para tornear vasos, com o logotipo MARCUPIM.
 
 Abra no Safari do iPhone, toque em Compartilhar > Adicionar à Tela de Início e abra uma vez com internet. Depois disso ela funciona sem rede.
 
