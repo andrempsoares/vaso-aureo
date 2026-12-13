@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .res{list-style:none;margin:0;padding:0}
 .res li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 2px;border-top:1px solid var(--line)}
 .res li:first-child{border-top:0}
-.res b{font-size:24px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.res b{font-size:24px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0}
 .res small{display:block;font-size:13px;color:var(--soft)}
 .limit{font-size:14px;margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--goldbg)}
 .limit:empty{display:none}
@@ -77,10 +77,11 @@ tr.mark td{color:var(--gold);font-weight:800}
 .msg{font-size:14px;color:var(--soft)}
 .foot{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
 .hide{display:none}
-.models{display:grid;grid-auto-flow:column;grid-auto-columns:92px;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.models{scrollbar-width:none;display:grid;grid-auto-flow:column;grid-auto-columns:92px;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .models button{scroll-snap-align:start;font-family:inherit;display:grid;justify-items:center;gap:2px;border:2px solid transparent;border-radius:14px;background:var(--bg);color:var(--ink);padding:8px 4px 7px;cursor:pointer;min-height:118px}
 .models button[aria-pressed=true]{border-color:var(--gold);background:var(--goldbg)}
 .models svg{width:44px;height:62px;max-height:none;margin:0}
+.models::-webkit-scrollbar{display:none}
 .models b{font-size:14px;font-weight:700;line-height:1.15;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
 .models small{font-size:12px;color:var(--soft);line-height:1.1}
 .models .mine{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.04em}
@@ -423,7 +424,7 @@ function mini(f) {
 
 function renderModels() {
   $('models').innerHTML = allModels().map(m =>
-    `<button type="button" data-id="${esc(m.id)}" aria-pressed="${m.id === st.model}">${mini(m.f)}<b>${esc(m.nome)}</b>${m.id[0] === 'u' ? '<span class="mine">seu</span>' : `<small>${nm(m.f.r).slice(0, 4)}</small>`}</button>`).join('');
+    `<button type="button" data-id="${esc(m.id)}" aria-pressed="${m.id === st.model}">${mini(m.f)}<b>${esc(m.nome)}</b>${m.id[0] === 'u' ? '<span class="mine">seu</span>' : `<small>${nm(m.f.r)}</small>`}</button>`).join('');
 }
 
 function renderOpts() {
@@ -560,7 +561,12 @@ function draw(c) {
   if (c.neck) {
     const ys = Y(c.yS), xn = X(c.neckD / 2);
     svg += `<line class="ext" x1="${X(-c.neckD / 2) - 14}" y1="${ys}" x2="${xn + 6}" y2="${ys}"/>`;
-    svg += tx(xn + 10, ys + 4, 'pescoço ⌀ ' + fmtU(c.neckD), 'start');
+    const lab = 'pescoço ⌀ ' + fmtU(c.neckD), wl = lab.length * 7.4;
+    if (xn + 10 + wl <= W - 4) svg += tx(xn + 10, ys + 4, lab, 'start');
+    else {
+      svg += `<rect x="${cx - wl / 2 - 6}" y="${ys - 22}" width="${wl + 12}" height="18" rx="4" style="fill:var(--card)" opacity=".85"/>`;
+      svg += tx(cx, ys - 8, lab);
+    }
   }
   // cintura do pé
   if (c.f.ped) {
