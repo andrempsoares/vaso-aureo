@@ -1,5 +1,5 @@
 // Vaso áureo: guarda os arquivos no iPhone para funcionar sem internet.
-const CACHE = 'vaso-aureo-v3';
+const CACHE = 'vaso-aureo-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
