@@ -31,6 +31,8 @@ header img.appicon{height:84px;width:84px;border-radius:19px;flex-shrink:0;box-s
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 @media(min-width:820px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}.side{position:sticky;top:12px}}
 .col{display:grid;gap:12px}
+/* No celular o desenho vem logo abaixo das medidas que você digita, para ver o vaso mudar na hora. */
+@media(max-width:819px){.col{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
 .card{background:var(--card);border-radius:18px;padding:14px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bg);border-radius:12px;padding:4px;gap:4px}
 .seg button{font-family:inherit;font-weight:600;font-size:15px;line-height:1.15;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);padding:6px 4px;cursor:pointer}
@@ -112,14 +114,14 @@ tr.mark td{color:var(--gold);font-weight:800}
 
 <div class="grid">
   <div class="col">
-    <section class="card" aria-label="Modelo do vaso">
+    <section class="o1 card" aria-label="Modelo do vaso">
       <div class="lbl">Modelo</div>
       <div class="models" id="models" role="group" aria-label="Escolher modelo"></div>
       <div class="mname"><b id="mName"></b><span id="mRatio"></span></div>
       <ul class="rel" id="rel"></ul>
     </section>
 
-    <section class="card" aria-label="Medida de partida">
+    <section class="o2 card" aria-label="Medida de partida">
       <div class="lbl">Partir de</div>
       <div class="seg" id="mode">
         <button type="button" data-v="h">Altura</button>
@@ -153,7 +155,7 @@ tr.mark td{color:var(--gold);font-weight:800}
       </div>
     </section>
 
-    <section class="card" aria-label="Medidas do vaso">
+    <section class="o4 card" aria-label="Medidas do vaso">
       <p class="limit" id="limit"></p>
       <div class="big">
         <div><span>Altura</span><b id="bH"></b></div>
@@ -166,7 +168,7 @@ tr.mark td{color:var(--gold);font-weight:800}
       </div>
     </section>
 
-    <section class="card">
+    <section class="o5 card">
       <details id="editbox">
         <summary>Ajustar a forma e salvar modelo</summary>
         <p class="note">Cada opção é uma razão da proporção áurea, então o vaso continua áureo em qualquer combinação.</p>
@@ -192,11 +194,11 @@ tr.mark td{color:var(--gold);font-weight:800}
   </div>
 
   <div class="col side">
-    <section class="card draw" aria-label="Perfil do vaso com as medidas">
+    <section class="o3 card draw" aria-label="Perfil do vaso com as medidas">
       <svg id="svg" viewBox="0 0 360 430" role="img" aria-label="Desenho do perfil do vaso"></svg>
     </section>
 
-    <section class="card">
+    <section class="o6 card">
       <details id="tabbox">
         <summary>Diâmetro em cada altura</summary>
         <p class="note">Alturas a partir da base, para marcar no bloco e conferir com o compasso.</p>
@@ -603,6 +605,9 @@ function draw(c) {
   }
   svg += tx(W / 2, Hh - 4, curName() + ' · altura ÷ diâmetro = ' + ratioTxt(c), 'middle', 's');
   $('svg').innerHTML = svg;
+  // corta o espaço vazio de cima quando o vaso é largo e baixo
+  const top = Math.max(0, Math.floor(yT - 36));
+  $('svg').setAttribute('viewBox', `0 ${top} ${W} ${Hh - top}`);
 }
 
 const bindSeg = (id, key) => $(id).addEventListener('click', e => {
