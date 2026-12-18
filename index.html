@@ -209,7 +209,7 @@ tr.mark td{color:var(--gold);font-weight:800}
   </div>
 </div>
 
-<p class="foot">φ = 1,618 · 1/φ = 0,618 · 1/φ² = 0,382 · 1/φ³ = 0,236 · 1/φ⁴ = 0,146 · versão 2</p>
+<p class="foot">φ = 1,618 · 1/φ = 0,618 · 1/φ² = 0,382 · 1/φ³ = 0,236 · 1/φ⁴ = 0,146 · versão 3</p>
 </div>
 
 <script>
@@ -235,8 +235,8 @@ const OPT = {
   ped: {t:'Pé', v:[0, 1], lab:['Liso', 'Com cintura']},
   top: {t:'Topo', v:['n', 'b'], lab:['Com pescoço', 'Boca direta']},
   nl:  {t:'Comprimento do pescoço', v:[-4, -3, -2]},
-  nk:  {t:'Diâmetro do pescoço', v:[-3, -2, -1]},
-  mo:  {t:'Diâmetro da boca', v:[-3, -2, -1, -0.5]},
+  nk:  {t:'Diâmetro do pescoço', v:[-4, -3, -2, -1]},
+  mo:  {t:'Diâmetro da boca', v:[-4, -3, -2, -1, -0.5]},
 };
 const PED_Y = -4;  // cintura do pé a 1/φ⁴ da altura
 const PED_D = -1;  // cintura = base ÷ φ
@@ -252,6 +252,7 @@ const PRESETS = [
   {id:'moderno',  nome:'Moderno',  f:{r:1,   b:-1, base:-2,   ped:0, top:'b', nl:-3, nk:-2, mo:-1}},
   {id:'oriental', nome:'Oriental', f:{r:1.5, b:-1, base:-1,   ped:1, top:'n', nl:-3, nk:-2, mo:-1}},
   {id:'luxo',     nome:'Luxo',     f:{r:0.5, b:-2, base:-1,   ped:1, top:'n', nl:-3, nk:-1, mo:-0.5}},
+  {id:'garrafa',  nome:'Garrafa',  f:{r:1,   b:-2, base:-1,   ped:0, top:'n', nl:-2, nk:-4, mo:-3}},
 ];
 
 // Combinações que não fecham: o pescoço precisa começar acima do bojo.
@@ -355,16 +356,19 @@ const num = s => parseFloat(String(s).replace(/\s/g, '').replace(',', '.'));
 const parse = s => { const v = num(s); return isFinite(v) && v > 0 ? v / k() : null; };
 const parse0 = s => { const v = num(s); return isFinite(v) && v >= 0 ? v / k() : null; };
 
+// No modo Bloco a altura e o diâmetro valem cada um por si: as alturas (bojo, pescoço)
+// saem da altura e os diâmetros (base, pescoço, boca) saem do diâmetro, sempre por φ.
+const free = () => st.mode === 'b';
 function calc() {
-  const f = st.f, ratio = P(f.r);
-  let H, D, lim = '';
+  const f = st.f;
+  let H, D, ratio = P(f.r), lim = '';
   if (st.mode === 'h') { H = st.h; D = H / ratio; }
   else if (st.mode === 'd') { D = st.d; H = D * ratio; }
   else {
     const De = st.bd - st.sd, He = st.bh - st.sh;
     if (De <= 0 || He <= 0) return null;
-    if (De * ratio <= He) { D = De; H = D * ratio; lim = 'O diâmetro do bloco limita o vaso. Sobram ' + fmtU(He - H) + ' de altura além da sobra.'; }
-    else { H = He; D = H / ratio; lim = 'A altura do bloco limita o vaso. Sobram ' + fmtU(De - D) + ' no diâmetro além da sobra.'; }
+    H = He; D = De; ratio = H / D;
+    lim = 'Usa o bloco todo: ' + fmtU(H) + ' de altura e ' + fmtU(D) + ' de diâmetro, já tirando as sobras. As alturas seguem φ dentro da altura, e os diâmetros seguem φ dentro do diâmetro.';
   }
   const neck = f.top === 'n';
   const foot = P(f.base) * D;
@@ -377,6 +381,7 @@ function calc() {
   const r = y => rf(y / H) * D / 2;
   return {f, H, D, ratio, neck, foot, neckD, top, yB, yS, yW, waist, r, lim};
 }
+const ratioTxt = c => dec(c.ratio) + (free() ? ' (do bloco)' : '');
 
 function rows(c) {
   const f = c.f;
@@ -389,16 +394,18 @@ function rows(c) {
   }
   if (c.neck) {
     out.push(['Diâmetro do pescoço', c.neckD, 'parte mais fina · Ø máx. × ' + nm(f.nk)]);
+    out.push(['Do bojo ao pescoço', c.yS - c.yB, 'do ponto mais largo até a parte mais fina']);
     out.push(['Altura do pescoço', c.yS, 'da base até a parte mais fina']);
     out.push(['Comprimento do pescoço', c.H - c.yS, 'até a boca · altura × ' + nm(f.nl)]);
   }
+  if (!c.neck) out.push(['Do bojo à boca', c.H - c.yB, 'do ponto mais largo até a boca']);
   out.push(['Diâmetro da boca', c.top, c.neck && P(f.mo) <= P(f.nk) + 1e-9 ? 'igual ao pescoço' : 'Ø máx. × ' + nm(c.neck ? Math.max(f.mo, f.nk) : f.mo)]);
   return out;
 }
 
 function relations(f) {
   const L = [
-    ['Altura ÷ Ø máx.', nm(f.r), sym(f.r)],
+    free() ? ['Altura ÷ Ø máx.', 'livre', 'vem do bloco'] : ['Altura ÷ Ø máx.', nm(f.r), sym(f.r)],
     ['Bojo a', nm(f.b) + ' da altura', sym(f.b)],
     ['Base = Ø máx. ×', nm(f.base), sym(f.base)],
   ];
@@ -434,9 +441,10 @@ function renderOpts() {
   for (const key of ['r', 'b', 'base', 'ped', 'top', 'nl', 'nk', 'mo']) {
     if ((key === 'nl' || key === 'nk') && f.top !== 'n') continue;
     const o = OPT[key];
-    h += `<div class="lbl">${o.t}</div><div class="seg opts" data-k="${key}">`;
+    const blk = key === 'r' && free();
+    h += `<div class="lbl">${o.t}${blk ? ' · no modo Bloco vem do bloco' : ''}</div><div class="seg opts" data-k="${key}">`;
     o.v.forEach((v, i) => {
-      let dis = false;
+      let dis = blk;
       if (key === 'nl') dis = neckClash({...f, nl:v});
       if (key === 'b') dis = neckClash({...f, b:v});
       if (key === 'mo') dis = !mouthOk(f, v);
@@ -466,11 +474,12 @@ function render() {
   renderModels();
   renderOpts();
   $('mName').textContent = curName();
-  $('mRatio').textContent = 'altura ÷ Ø máx. = ' + nm(st.f.r);
-  $('ttlsub').textContent = 'altura ÷ diâmetro = ' + nm(st.f.r);
   $('rel').innerHTML = relations(st.f);
 
   const c = calc();
+  const rt = c ? ratioTxt(c) : '–';
+  $('mRatio').textContent = 'altura ÷ Ø máx. = ' + rt;
+  $('ttlsub').textContent = 'altura ÷ diâmetro = ' + rt;
   if (!c) {
     $('limit').textContent = 'O bloco precisa ser maior que as sobras.';
     $('bH').textContent = '–'; $('bD').textContent = '–';
@@ -547,6 +556,23 @@ function draw(c) {
   svg += `<line class="ext" x1="${X(c.foot / 2) + 4}" y1="${yB0}" x2="${gx + 6}" y2="${yB0}"/>`;
   svg += ar(gx, yBel, gx, yB0);
   svg += `<g transform="translate(${gx + 16},${(yBel + yB0) / 2}) rotate(-90)">${tx(0, 0, 'bojo ' + fmtU(c.yB))}</g>`;
+  // do bojo até o pescoço (ou até a boca), à direita, acima da cota do bojo
+  {
+    const yTo = Y(c.yS), xTo = X((c.neck ? c.neckD : c.top) / 2);
+    const seg = yBel - yTo, val = fmtU(c.yS - c.yB);
+    const lab = (c.neck ? 'bojo→pescoço ' : 'bojo→boca ') + val;
+    let x0 = xTo + 4;
+    if (c.neck) { const wl = ('pescoço ⌀ ' + fmtU(c.neckD)).length * 7.4; if (xTo + 10 + wl <= gx - 8) x0 = xTo + 14 + wl; }
+    if (x0 < gx) svg += `<line class="ext" x1="${x0}" y1="${yTo}" x2="${gx + 6}" y2="${yTo}"/>`;
+    svg += ar(gx, yTo, gx, yBel);
+    const mid = (yTo + yBel) / 2;
+    if (seg >= lab.length * 7 + 10) svg += `<g transform="translate(${gx + 16},${mid}) rotate(-90)">${tx(0, 0, lab, 'middle', 'g')}</g>`;
+    else {
+      // pouco espaço na vertical: só o valor, deitado ao lado da cota
+      svg += `<rect x="${gx + 4}" y="${mid - 10}" width="${val.length * 8 + 6}" height="18" rx="4" style="fill:var(--card)" opacity=".9"/>`;
+      svg += tx(gx + 7, mid + 4, val, 'start', 'g');
+    }
+  }
   // diâmetro máximo
   svg += ar(xL + 2, yBel - 8, xR - 2, yBel - 8);
   svg += `<rect x="${cx - 62}" y="${yBel - 31}" width="124" height="18" rx="4" style="fill:var(--card)" opacity=".85"/>`;
@@ -563,7 +589,7 @@ function draw(c) {
     const ys = Y(c.yS), xn = X(c.neckD / 2);
     svg += `<line class="ext" x1="${X(-c.neckD / 2) - 14}" y1="${ys}" x2="${xn + 6}" y2="${ys}"/>`;
     const lab = 'pescoço ⌀ ' + fmtU(c.neckD), wl = lab.length * 7.4;
-    if (xn + 10 + wl <= W - 4) svg += tx(xn + 10, ys + 4, lab, 'start');
+    if (xn + 10 + wl <= gx - 8) svg += tx(xn + 10, ys + 4, lab, 'start');
     else {
       svg += `<rect x="${cx - wl / 2 - 6}" y="${ys - 22}" width="${wl + 12}" height="18" rx="4" style="fill:var(--card)" opacity=".85"/>`;
       svg += tx(cx, ys - 8, lab);
@@ -575,7 +601,7 @@ function draw(c) {
     svg += `<line class="ext" x1="${X(-c.waist / 2)}" y1="${yw}" x2="${xw + 6}" y2="${yw}"/>`;
     svg += tx(xw + 10, yw + 4, '⌀ ' + fmtU(c.waist), 'start', 's');
   }
-  svg += tx(W / 2, Hh - 4, curName() + ' · altura ÷ diâmetro = ' + nm(c.f.r), 'middle', 's');
+  svg += tx(W / 2, Hh - 4, curName() + ' · altura ÷ diâmetro = ' + ratioTxt(c), 'middle', 's');
   $('svg').innerHTML = svg;
 }
 
@@ -700,7 +726,7 @@ $('impFile').addEventListener('change', async e => {
 
 $('copy').addEventListener('click', () => {
   const c = calc(); if (!c) return;
-  const txt = 'Marcupim Áurea Calc · ' + curName() + ' (altura ÷ diâmetro = ' + nm(c.f.r) + ')\n' +
+  const txt = 'Marcupim Áurea Calc · ' + curName() + ' (altura ÷ diâmetro = ' + ratioTxt(c) + ')\n' +
     [['Altura total', c.H], ['Diâmetro máximo', c.D], ...rows(c)].map(([n, v]) => n + ': ' + fmtU(v)).join('\n');
   const done = ok => { $('msg').textContent = ok ? 'Copiado.' : 'Não deu para copiar aqui.'; setTimeout(() => { $('msg').textContent = ''; }, 2500); };
   try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch (e) { done(false); }
