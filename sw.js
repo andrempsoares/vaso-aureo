@@ -1,5 +1,5 @@
 // Áurea Calc by Marcupim: guarda as páginas no iPhone para funcionar sem internet.
-const CACHE = 'aurea-calc-v8';
+const CACHE = 'aurea-calc-v9';
 const FILES = ['./', './index.html', './vasos.html', './bowl.html', './manifest.webmanifest',
   './icon-180.png', './icon-192.png', './icon-512.png', './marcupim.png'];
 

@@ -97,6 +97,7 @@ tr.mark td{color:var(--gold);font-weight:800}
 .seg.opts button{font-size:15px;min-height:48px}
 .seg.opts small{display:block;font-size:11px}
 .seg button:disabled{opacity:.3;cursor:not-allowed}
+.seg.opts.many{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
 .namein{font-family:inherit;font-size:17px;width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px}
 .save{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
 .btn.gold{background:var(--ink);color:var(--bg)}
@@ -214,7 +215,7 @@ header a.iconlink{display:block;flex-shrink:0;border-radius:19px}
   </div>
 </div>
 
-<p class="foot">φ = 1,618 · 1/φ = 0,618 · 1/φ² = 0,382 · 1/φ³ = 0,236 · 1/φ⁴ = 0,146 · versão 4</p>
+<p class="foot">φ = 1,618 · 1/φ = 0,618 · 1/φ² = 0,382 · 1/φ³ = 0,236 · 1/φ⁴ = 0,146 · versão 5</p>
 </div>
 
 <script>
@@ -235,16 +236,22 @@ const sym = e => SYM[String(e)] || ('φ^' + e);
 // Opções de cada parte da forma (expoentes de φ).
 const OPT = {
   r:   {t:'Altura ÷ diâmetro máx.', v:[0.5, 1, 1.5, 2]},
-  b:   {t:'Altura do bojo (da base)', v:[-3, -2, -1]},
+  b:   {t:'Altura do bojo (da base)', v:[-3, -2, -1, -0.5]},
   base:{t:'Diâmetro da base', v:[-2, -1, -0.5]},
-  ped: {t:'Pé', v:[0, 1], lab:['Liso', 'Com cintura']},
-  top: {t:'Topo', v:['n', 'b'], lab:['Com pescoço', 'Boca direta']},
-  nl:  {t:'Comprimento do pescoço', v:[-4, -3, -2]},
-  nk:  {t:'Diâmetro do pescoço', v:[-4, -3, -2, -1]},
-  mo:  {t:'Diâmetro da boca', v:[-4, -3, -2, -1, -0.5]},
+  ped: {t:'Pé', v:[0, 1, 2], lab:['Liso', 'Com cintura', 'Pé alto']},
+  top: {t:'Topo', v:['n', 'b', 'f'], lab:['Com pescoço', 'Boca direta', 'Trompete<small>boca é o Ø máx.</small>']},
+  g:   {t:'Segundo bojo', v:[0, 1], lab:['Não', 'Sim<small>cabaça</small>']},
+  nl:  {t:'Comprimento do pescoço', v:[-4, -3, -2, -1]},
+  nk:  {t:'Diâmetro do pescoço', v:[-4, -3, -2, -1, -0.5]},
+  mo:  {t:'Diâmetro da boca', v:[-4, -3, -2, -1, -0.5, 0]},
 };
 const PED_Y = -4;  // cintura do pé a 1/φ⁴ da altura
 const PED_D = -1;  // cintura = base ÷ φ
+const PED2_Y = -3; // pé alto: cintura a 1/φ³ da altura
+const PED2_D = -2; // pé alto: cintura = base ÷ φ²
+// Cabaça: cintura entre os bojos a 1/φ da altura com Ø máx. ÷ φ²; segundo bojo a 1 − 1/φ³ com Ø máx. ÷ φ.
+const G_WY = -1, G_WD = -2, G_UY = 1 - P(-3), G_UD = -1;
+const DEF = {g:0};  // partes novas: quem não tem fica com o valor de antes
 
 const PRESETS = [
   {id:'aureo',    nome:'Áureo',    f:{r:1,   b:-2, base:-1,   ped:0, top:'n', nl:-4, nk:-2, mo:-2}},
@@ -258,11 +265,24 @@ const PRESETS = [
   {id:'oriental', nome:'Oriental', f:{r:1.5, b:-1, base:-1,   ped:1, top:'n', nl:-3, nk:-2, mo:-1}},
   {id:'luxo',     nome:'Luxo',     f:{r:0.5, b:-2, base:-1,   ped:1, top:'n', nl:-3, nk:-1, mo:-0.5}},
   {id:'garrafa',  nome:'Garrafa',  f:{r:1,   b:-2, base:-1,   ped:0, top:'n', nl:-2, nk:-4, mo:-3}},
+  {id:'anfora',   nome:'Ânfora',   f:{r:1.5, b:-0.5, base:-2, ped:0, top:'n', nl:-4, nk:-2, mo:-1}},
+  {id:'cabaca',   nome:'Cabaça',   f:{r:1,   b:-2, base:-1,   ped:0, top:'n', nl:-4, nk:-3, mo:-2, g:1}},
+  {id:'trompete', nome:'Trompete', f:{r:1.5, b:-2, base:-1,   ped:0, top:'f', nl:-1, nk:-2, mo:-1}},
+  {id:'coluna',   nome:'Coluna',   f:{r:2,   b:-1, base:-0.5, ped:0, top:'n', nl:-3, nk:-2, mo:-2}},
+  {id:'ovoide',   nome:'Ovoide',   f:{r:0.5, b:-2, base:-2,   ped:0, top:'b', nl:-3, nk:-2, mo:-2}},
+  {id:'moringa',  nome:'Moringa',  f:{r:0.5, b:-2, base:-2,   ped:0, top:'n', nl:-3, nk:-3, mo:-2}},
+  {id:'urna',     nome:'Urna',     f:{r:1,   b:-1, base:-1,   ped:2, top:'n', nl:-4, nk:-1, mo:-0.5}},
+  {id:'tulipa',   nome:'Tulipa',   f:{r:1.5, b:-1, base:-2,   ped:0, top:'n', nl:-4, nk:-0.5, mo:0}},
 ];
+for (const p of PRESETS) p.f = {...DEF, ...p.f};
 
 // Combinações que não fecham: o pescoço precisa começar acima do bojo.
-const neckClash = f => f.top === 'n' && (1 - P(f.nl)) - P(f.b) < 0.1;
+const neckClash = f => f.top === 'n' && ((1 - P(f.nl)) - P(f.b) < 0.06 || (f.g && 1 - P(f.nl) < 0.85));
 const mouthOk = (f, mo) => f.top !== 'n' || P(mo) >= P(f.nk) - 1e-9;
+// A cabaça precisa do primeiro bojo abaixo da cintura e não existe no trompete.
+const gourdOk = f => !f.g || (f.top !== 'f' && P(f.b) < 0.45);
+// O pé alto precisa ficar abaixo do bojo.
+const pedOk = f => f.ped !== 2 || f.top === 'f' || P(f.b) > 0.3;
 
 // Ajusta qualquer forma (por exemplo, um arquivo importado) às razões áureas da lista.
 function snap(f) {
@@ -270,7 +290,8 @@ function snap(f) {
   const out = {};
   for (const k of Object.keys(OPT)) {
     const o = OPT[k], raw = f && f[k];
-    if (k === 'ped' || k === 'top') {
+    if (k in DEF && raw === undefined) { out[k] = DEF[k]; continue; }
+    if (k === 'ped' || k === 'top' || k === 'g') {
       out[k] = o.v.includes(raw) ? raw : o.v[0];
       if (!o.v.includes(raw)) off = true;
       continue;
@@ -281,7 +302,9 @@ function snap(f) {
     if (!isFinite(x) || Math.abs(best - x) > 1e-6) off = true;
     out[k] = best;
   }
-  if (neckClash(out)) { out.nl = -3; if (neckClash(out)) out.b = -2; off = true; }
+  if (!gourdOk(out)) { out.g = 0; off = true; }
+  if (!pedOk(out)) { out.b = -2; off = true; }
+  if (neckClash(out)) { out.nl = -3; if (neckClash(out)) out.nl = -4; if (neckClash(out)) out.b = -2; off = true; }
   if (!mouthOk(out, out.mo)) { out.mo = OPT.mo.v.find(m => mouthOk(out, m)); off = true; }
   return {f: out, off};
 }
@@ -289,8 +312,16 @@ function snap(f) {
 // Pontos do perfil, em frações: y da altura, d do diâmetro máximo.
 function points(f) {
   const pts = [[0, P(f.base)]];
-  if (f.ped) pts.push([P(PED_Y), P(f.base) * P(PED_D)]);
+  if (f.ped === 1) pts.push([P(PED_Y), P(f.base) * P(PED_D)]);
+  if (f.ped === 2) pts.push([P(PED2_Y), P(f.base) * P(PED2_D)]);
+  if (f.top === 'f') {
+    // trompete: afina até a cintura e abre até a boca, que é o diâmetro máximo
+    pts.push([1 - P(f.nl), P(f.nk)]);
+    pts.push([1, 1]);
+    return pts;
+  }
   pts.push([P(f.b), 1]);
+  if (f.g) { pts.push([P(G_WY), P(G_WD)]); pts.push([G_UY, P(G_UD)]); }
   if (f.top === 'n') {
     const nk = P(f.nk);
     pts.push([1 - P(f.nl), nk]);
@@ -307,7 +338,7 @@ function profile(f) {
   for (let i = 0; i < n - 1; i++) dl.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
   m[0] = f.ped ? dl[0] : dl[0] * 1.57;
   const last = dl[n - 2];
-  m[n - 1] = f.top === 'n' ? (Math.abs(last) < 1e-9 ? 0 : last * 1.57) : last * 0.4;
+  m[n - 1] = f.top === 'n' ? (Math.abs(last) < 1e-9 ? 0 : last * 1.57) : f.top === 'f' ? last * 1.57 : last * 0.4;
   for (let i = 1; i < n - 1; i++) m[i] = dl[i - 1] * dl[i] <= 0 ? 0 : (dl[i - 1] + dl[i]) / 2;
   for (let i = 0; i < n - 1; i++) {
     if (Math.abs(dl[i]) < 1e-12) { m[i] = 0; m[i + 1] = 0; continue; }
@@ -375,27 +406,42 @@ function calc() {
     H = He; D = De; ratio = H / D;
     lim = 'Usa o bloco todo: ' + fmtU(H) + ' de altura e ' + fmtU(D) + ' de diâmetro, já tirando as sobras. As alturas seguem φ dentro da altura, e os diâmetros seguem φ dentro do diâmetro.';
   }
-  const neck = f.top === 'n';
+  const neck = f.top === 'n', flare = f.top === 'f';
   const foot = P(f.base) * D;
-  const neckD = neck ? P(f.nk) * D : 0;
-  const top = neck ? Math.max(P(f.mo), P(f.nk)) * D : P(f.mo) * D;
-  const yB = P(f.b) * H;
-  const yS = neck ? (1 - P(f.nl)) * H : H;
-  const yW = f.ped ? P(PED_Y) * H : 0, waist = f.ped ? foot * P(PED_D) : 0;
+  const neckD = neck || flare ? P(f.nk) * D : 0;
+  const top = flare ? D : neck ? Math.max(P(f.mo), P(f.nk)) * D : P(f.mo) * D;
+  const yB = flare ? H : P(f.b) * H;
+  const yS = neck || flare ? (1 - P(f.nl)) * H : H;
+  const yW = f.ped === 1 ? P(PED_Y) * H : f.ped === 2 ? P(PED2_Y) * H : 0;
+  const waist = f.ped === 1 ? foot * P(PED_D) : f.ped === 2 ? foot * P(PED2_D) : 0;
+  const gourd = !!f.g && !flare;
+  const gY = P(G_WY) * H, gD = P(G_WD) * D, uY = G_UY * H, uD = P(G_UD) * D;
   const rf = profile(f);
   const r = y => rf(y / H) * D / 2;
-  return {f, H, D, ratio, neck, foot, neckD, top, yB, yS, yW, waist, r, lim};
+  return {f, H, D, ratio, neck, flare, foot, neckD, top, yB, yS, yW, waist, gourd, gY, gD, uY, uD, r, lim};
 }
 const ratioTxt = c => dec(c.ratio) + (free() ? ' (do bloco)' : '');
 
 function rows(c) {
   const f = c.f;
-  const out = [
+  const pedRow = () => { if (f.ped) out.push(['Diâmetro da cintura do pé', c.waist, 'base × ' + (f.ped === 2 ? '0,382' : '0,618') + ', a ' + fmtU(c.yW) + ' da base']); };
+  if (c.flare) {
+    var out = [['Diâmetro da base', c.foot, 'Ø máx. × ' + nm(f.base)]];
+    pedRow();
+    out.push(['Diâmetro da cintura', c.neckD, 'parte mais fina · Ø máx. × ' + nm(f.nk)]);
+    out.push(['Altura da cintura', c.yS, 'da base até a parte mais fina']);
+    out.push(['Da cintura à boca', c.H - c.yS, 'altura × ' + nm(f.nl)]);
+    out.push(['Diâmetro da boca', c.top, 'é o Ø máx.: a boca é a parte mais larga']);
+    return out;
+  }
+  var out = [
     ['Altura do bojo', c.yB, 'da base até o ponto mais largo · altura × ' + nm(f.b)],
     ['Diâmetro da base', c.foot, 'Ø máx. × ' + nm(f.base)],
   ];
-  if (f.ped) {
-    out.push(['Diâmetro da cintura do pé', c.waist, 'base × 0,618, a ' + fmtU(c.yW) + ' da base']);
+  pedRow();
+  if (c.gourd) {
+    out.push(['Cintura entre os bojos', c.gD, 'Ø máx. × 0,382, a ' + fmtU(c.gY) + ' da base']);
+    out.push(['Segundo bojo', c.uD, 'Ø máx. × 0,618, a ' + fmtU(c.uY) + ' da base']);
   }
   if (c.neck) {
     out.push(['Diâmetro do pescoço', c.neckD, 'parte mais fina · Ø máx. × ' + nm(f.nk)]);
@@ -409,13 +455,19 @@ function rows(c) {
 }
 
 function relations(f) {
-  const L = [
-    free() ? ['Altura ÷ Ø máx.', 'livre', 'vem do bloco'] : ['Altura ÷ Ø máx.', nm(f.r), sym(f.r)],
-    ['Bojo a', nm(f.b) + ' da altura', sym(f.b)],
-    ['Base = Ø máx. ×', nm(f.base), sym(f.base)],
-  ];
-  if (f.ped) L.push(['Cintura do pé = base ×', '0,618', '1/φ, a ' + nm(PED_Y) + ' da altura']);
-  if (f.top === 'n') {
+  const L = [free() ? ['Altura ÷ Ø máx.', 'livre', 'vem do bloco'] : ['Altura ÷ Ø máx.', nm(f.r), sym(f.r)]];
+  if (f.top !== 'f') L.push(['Bojo a', nm(f.b) + ' da altura', sym(f.b)]);
+  L.push(['Base = Ø máx. ×', nm(f.base), sym(f.base)]);
+  if (f.ped === 1) L.push(['Cintura do pé = base ×', '0,618', '1/φ, a ' + nm(PED_Y) + ' da altura']);
+  if (f.ped === 2) L.push(['Cintura do pé = base ×', '0,382', '1/φ², a ' + nm(PED2_Y) + ' da altura']);
+  if (f.g && f.top !== 'f') {
+    L.push(['Cintura entre os bojos = Ø máx. ×', nm(G_WD), sym(G_WD) + ', a ' + nm(G_WY) + ' da altura']);
+    L.push(['Segundo bojo = Ø máx. ×', nm(G_UD), sym(G_UD) + ', a ' + dec(G_UY) + ' da altura']);
+  }
+  if (f.top === 'f') {
+    L.push(['Cintura = Ø máx. ×', nm(f.nk), sym(f.nk) + ', ' + nm(f.nl) + ' abaixo da boca']);
+    L.push(['Boca = Ø máx.', '1,000', 'a boca é a parte mais larga']);
+  } else if (f.top === 'n') {
     L.push(['Pescoço = Ø máx. ×', nm(f.nk), sym(f.nk) + ', ' + nm(f.nl) + ' abaixo da boca']);
     const mo = Math.max(f.mo, f.nk);
     L.push(['Boca = Ø máx. ×', nm(mo), sym(mo)]);
@@ -443,15 +495,21 @@ function renderModels() {
 function renderOpts() {
   const f = st.f;
   let h = '';
-  for (const key of ['r', 'b', 'base', 'ped', 'top', 'nl', 'nk', 'mo']) {
-    if ((key === 'nl' || key === 'nk') && f.top !== 'n') continue;
+  const fl = f.top === 'f';
+  for (const key of ['r', 'b', 'base', 'ped', 'top', 'g', 'nl', 'nk', 'mo']) {
+    if ((key === 'nl' || key === 'nk') && f.top === 'b') continue;
+    if ((key === 'b' || key === 'mo' || key === 'g') && fl) continue;
     const o = OPT[key];
     const blk = key === 'r' && free();
-    h += `<div class="lbl">${o.t}${blk ? ' · no modo Bloco vem do bloco' : ''}</div><div class="seg opts" data-k="${key}">`;
+    const t = fl && key === 'nl' ? 'Da cintura até a boca' : fl && key === 'nk' ? 'Diâmetro da cintura' : o.t;
+    h += `<div class="lbl">${t}${blk ? ' · no modo Bloco vem do bloco' : ''}</div><div class="seg opts${o.v.length > 5 ? ' many' : ''}" data-k="${key}">`;
     o.v.forEach((v, i) => {
       let dis = blk;
       if (key === 'nl') dis = neckClash({...f, nl:v});
-      if (key === 'b') dis = neckClash({...f, b:v});
+      if (key === 'b') { const g = {...f, b:v}; dis = neckClash(g) && neckClash({...g, nl:-4}) || !gourdOk(g) || !pedOk(g); }
+      if (key === 'ped') dis = !pedOk({...f, ped:v});
+      if (key === 'top') dis = v === 'f' && !!f.g;
+      if (key === 'g') dis = !gourdOk({...f, g:v});
       if (key === 'mo') dis = !mouthOk(f, v);
       const lab = o.lab ? o.lab[i] : `${nm(v)}<small>${sym(v)}</small>`;
       h += `<button type="button" data-v="${v}" aria-pressed="${f[key] === v}"${dis ? ' disabled' : ''}>${lab}</button>`;
@@ -497,8 +555,9 @@ function render() {
   $('res').innerHTML = rows(c).map(([n, v, s]) =>
     `<li><span>${n}<small>${s}</small></span><b>${fmtU(v)}</b></li>`).join('');
 
-  const marks = [[c.yB / c.H, ' bojo']];
-  if (c.f.ped) marks.push([c.yW / c.H, ' cintura']);
+  const marks = c.flare ? [[c.yS / c.H, ' cintura']] : [[c.yB / c.H, ' bojo']];
+  if (c.f.ped) marks.push([c.yW / c.H, c.flare ? ' cintura do pé' : ' cintura']);
+  if (c.gourd) { marks.push([c.gY / c.H, ' entre bojos']); marks.push([c.uY / c.H, ' 2º bojo']); }
   if (c.neck) marks.push([c.yS / c.H, ' pescoço']);
   const steps = [];
   for (let i = 0; i <= 10; i++) steps.push(i / 10);
@@ -556,6 +615,21 @@ function draw(c) {
   svg += `<line class="ext" x1="${X(-c.top / 2) - 4}" y1="${yT}" x2="${hx - 6}" y2="${yT}"/>`;
   svg += ar(hx, yT, hx, yB0);
   svg += `<g transform="translate(${hx - 8},${(yT + yB0) / 2}) rotate(-90)">${tx(0, 0, 'altura ' + fmtU(c.H), 'middle', 'g')}</g>`;
+  if (c.flare) {
+    // trompete: altura da cintura e da cintura até a boca, à direita
+    const yw = Y(c.yS), xw = X(c.neckD / 2);
+    svg += `<line class="ext" x1="${xw + 4}" y1="${yw}" x2="${gx + 6}" y2="${yw}"/>`;
+    svg += `<line class="ext" x1="${xR + 2}" y1="${yT}" x2="${gx + 6}" y2="${yT}"/>`;
+    svg += `<line class="ext" x1="${X(c.foot / 2) + 4}" y1="${yB0}" x2="${gx + 6}" y2="${yB0}"/>`;
+    svg += ar(gx, yw, gx, yB0);
+    svg += `<g transform="translate(${gx + 16},${(yw + yB0) / 2}) rotate(-90)">${tx(0, 0, 'cintura ' + fmtU(c.yS))}</g>`;
+    svg += ar(gx, yT, gx, yw);
+    svg += `<g transform="translate(${gx + 16},${(yT + yw) / 2}) rotate(-90)">${tx(0, 0, 'cintura→boca ' + fmtU(c.H - c.yS), 'middle', 'g')}</g>`;
+    const lab = 'cintura ⌀ ' + fmtU(c.neckD);
+    svg += `<line class="ext" x1="${X(-c.neckD / 2) - 4}" y1="${yw}" x2="${xw + 4}" y2="${yw}"/>`;
+    svg += `<rect x="${xw + 6}" y="${yw - 13}" width="${lab.length * 7.4 + 8}" height="18" rx="4" style="fill:var(--card)" opacity=".85"/>`;
+    svg += tx(xw + 10, yw + 1, lab, 'start');
+  } else {
   // altura do bojo, à direita
   svg += `<line class="ext" x1="${xR + 2}" y1="${yBel}" x2="${gx + 6}" y2="${yBel}"/>`;
   svg += `<line class="ext" x1="${X(c.foot / 2) + 4}" y1="${yB0}" x2="${gx + 6}" y2="${yB0}"/>`;
@@ -582,13 +656,22 @@ function draw(c) {
   svg += ar(xL + 2, yBel - 8, xR - 2, yBel - 8);
   svg += `<rect x="${cx - 62}" y="${yBel - 31}" width="124" height="18" rx="4" style="fill:var(--card)" opacity=".85"/>`;
   svg += tx(cx, yBel - 17, '⌀ ' + fmtU(c.D), 'middle', 'g');
+  }
+  // cabaça: cintura entre os bojos e segundo bojo
+  if (c.gourd) {
+    for (const [yy, dd] of [[c.gY, c.gD], [c.uY, c.uD]]) {
+      const yv = Y(yy), xv = X(dd / 2);
+      svg += `<line class="ext" x1="${X(-dd / 2) - 6}" y1="${yv}" x2="${xv}" y2="${yv}"/>`;
+      svg += tx(X(-dd / 2) - 10, yv + 4, '⌀ ' + fmtU(dd), 'end', 's');
+    }
+  }
   // base
   svg += ar(X(-c.foot / 2), yB0 + 20, X(c.foot / 2), yB0 + 20);
   svg += `<line class="ext" x1="${X(-c.foot / 2)}" y1="${yB0}" x2="${X(-c.foot / 2)}" y2="${yB0 + 26}"/><line class="ext" x1="${X(c.foot / 2)}" y1="${yB0}" x2="${X(c.foot / 2)}" y2="${yB0 + 26}"/>`;
   svg += tx(cx, yB0 + 40, 'base ⌀ ' + fmtU(c.foot));
   // boca
   svg += ar(X(-c.top / 2), yT - 10, X(c.top / 2), yT - 10);
-  svg += tx(cx, yT - 16, 'boca ⌀ ' + fmtU(c.top));
+  svg += tx(cx, yT - 16, (c.flare ? '⌀ máx. = boca ' : 'boca ⌀ ') + fmtU(c.top), 'middle', c.flare ? 'g' : 't');
   // pescoço
   if (c.neck) {
     const ys = Y(c.yS), xn = X(c.neckD / 2);

@@ -97,6 +97,7 @@ tr.mark td{color:var(--gold);font-weight:800}
 .seg.opts button{font-size:15px;min-height:48px}
 .seg.opts small{display:block;font-size:11px}
 .seg button:disabled{opacity:.3;cursor:not-allowed}
+.seg.opts.many{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
 .namein{font-family:inherit;font-size:17px;width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px}
 .save{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
 .btn.gold{background:var(--ink);color:var(--bg)}
@@ -220,7 +221,7 @@ header a.iconlink{display:block;flex-shrink:0;border-radius:19px}
   </div>
 </div>
 
-<p class="foot">φ = 1,618 · 1/φ = 0,618 · 1/φ² = 0,382 · 1/φ³ = 0,236 · 1/φ⁴ = 0,146 · versão 4</p>
+<p class="foot">φ = 1,618 · 1/φ = 0,618 · 1/φ² = 0,382 · 1/φ³ = 0,236 · 1/φ⁴ = 0,146 · versão 5</p>
 </div>
 <script>
 {
@@ -233,20 +234,20 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Nome de cada razão áurea, pelo expoente de φ.
-const SYM = {'-8':'1/φ⁸','-7':'1/φ⁷','-6':'1/φ⁶','-5':'1/φ⁵','-4':'1/φ⁴','-3':'1/φ³','-2':'1/φ²','-1.5':'1/φ√φ','-1':'1/φ','-0.5':'1/√φ','0':'1','0.5':'√φ','1':'φ','1.5':'φ√φ','2':'φ²','3':'φ³'};
+const SYM = {'-8':'1/φ⁸','-7':'1/φ⁷','-6':'1/φ⁶','-5':'1/φ⁵','-4':'1/φ⁴','-3':'1/φ³','-2':'1/φ²','-1.5':'1/φ√φ','-1':'1/φ','-0.5':'1/√φ','0':'1','0.5':'√φ','1':'φ','1.5':'φ√φ','2':'φ²','3':'φ³','4':'φ⁴'};
 const dec = (x, n = 3) => x.toLocaleString('pt-BR', {minimumFractionDigits:n, maximumFractionDigits:n});
 const nm = e => dec(P(e));
 const sym = e => SYM[String(e)] || ('φ^' + e);
-const CURVE = {r:'reta', s:'suave', c:'cheia', o:'ogiva'};
+const CURVE = {r:'reta', s:'suave', c:'cheia', o:'ogiva', v:'borda virada', q:'com ombro'};
 
 // Opções de cada parte da forma. Números são expoentes de φ.
 const OPT = {
-  r:   {t:'Diâmetro máx. ÷ altura', v:[0.5, 1, 1.5, 2, 3]},
-  cv:  {t:'Curva da parede', v:['r', 's', 'c', 'o'], lab:['Reta<small>cone</small>', 'Suave<small>φ</small>', 'Cheia<small>φ²</small>', 'Ogiva<small>em S</small>']},
+  r:   {t:'Diâmetro máx. ÷ altura', v:[0, 0.5, 1, 1.5, 2, 3, 4]},
+  cv:  {t:'Curva da parede', v:['r', 's', 'c', 'o', 'v', 'q'], lab:['Reta<small>cone</small>', 'Suave<small>φ</small>', 'Cheia<small>φ²</small>', 'Ogiva<small>em S</small>', 'Borda virada<small>abre no fim</small>', 'Com ombro<small>quebra</small>']},
   b:   {t:'Ponto mais largo', v:[0, -1, -2], lab:['Na borda<small>aberto</small>', '0,618<small>da altura</small>', '0,382<small>da altura</small>']},
   mo:  {t:'Diâmetro da boca (borda fechada)', v:[-3, -2, -1, -0.5]},
-  base:{t:'Diâmetro do pé', v:[-3, -2, -1.5, -1]},
-  ped: {t:'Pé', v:['n', -5, -4, -3], lab:['Sem pé<small>base lisa</small>', 'Anel<small>0,090</small>', 'Anel<small>0,146</small>', 'Pé alto<small>0,236</small>']},
+  base:{t:'Diâmetro do pé', v:[-3, -2, -1.5, -1, -0.5]},
+  ped: {t:'Pé', v:['n', -5, -4, -3, -2], lab:['Sem pé<small>base lisa</small>', 'Anel<small>0,090</small>', 'Anel<small>0,146</small>', 'Pé alto<small>0,236</small>', 'Pedestal<small>0,382</small>']},
   pa:  {t:'Espessura da parede', v:[-8, -7, -6], lab:['Fina<small>0,021</small>', 'Média<small>0,034</small>', 'Grossa<small>0,056</small>']},
 };
 const KEYS = ['r', 'cv', 'b', 'mo', 'base', 'ped', 'pa'];
@@ -263,10 +264,18 @@ const PRESETS = [
   {id:'fruteira',  nome:'Fruteira',      f:{r:2,   cv:'s', b:0,  mo:-1,   base:-2,   ped:-3,  pa:-7}},
   {id:'prato',     nome:'Prato fundo',   f:{r:3,   cv:'c', b:0,  mo:-1,   base:-1,   ped:-5,  pa:-8}},
   {id:'esfera',    nome:'Esfera',        f:{r:0.5, cv:'c', b:-1, mo:-2,   base:-2,   ped:'n', pa:-7}},
+  {id:'conico',    nome:'Cônico',        f:{r:1,   cv:'r', b:0,  mo:-1,   base:-3,   ped:-4,  pa:-7}},
+  {id:'pedestal',  nome:'Pedestal',      f:{r:1.5, cv:'c', b:0,  mo:-1,   base:-1,   ped:-2,  pa:-7}},
+  {id:'semente',   nome:'Semente',       f:{r:1,   cv:'s', b:-2, mo:-3,   base:-2,   ped:'n', pa:-7}},
+  {id:'cilindrico',nome:'Cilíndrico',    f:{r:0.5, cv:'c', b:0,  mo:-1,   base:-0.5, ped:'n', pa:-7}},
+  {id:'raso',      nome:'Raso',          f:{r:4,   cv:'s', b:0,  mo:-1,   base:-1,   ped:-5,  pa:-8}},
+  {id:'virada',    nome:'Borda virada',  f:{r:1,   cv:'v', b:0,  mo:-1,   base:-2,   ped:-5,  pa:-7}},
+  {id:'taca',      nome:'Taça',          f:{r:0,   cv:'s', b:0,  mo:-1,   base:-1,   ped:-2,  pa:-7}},
+  {id:'ombro',     nome:'Ombro',         f:{r:1,   cv:'q', b:0,  mo:-1,   base:-2,   ped:-5,  pa:-7}},
 ];
 
 // Regras que mantêm a forma possível: a ogiva só existe no bowl aberto.
-const curveOk = (f, cv) => !(cv === 'o' && f.b !== 0);
+const curveOk = (f, cv) => !((cv === 'o' || cv === 'v') && f.b !== 0);
 
 // Ajusta qualquer forma (por exemplo, um arquivo importado) às razões áureas da lista.
 function snap(f) {
@@ -294,7 +303,7 @@ function snap(f) {
 function shape(f) {
   const base = P(f.base);
   const y0 = f.ped === 'n' ? 0 : P(f.ped);
-  const d0 = f.ped === -3 ? base / PHI : base;   // pé alto afina até base ÷ φ
+  const d0 = f.ped === -3 ? base / PHI : f.ped === -2 ? base / (PHI * PHI) : base;   // pé alto afina até base ÷ φ; pedestal até base ÷ φ²
   const open = f.b === 0;
   const yB = open ? 1 : P(f.b);
   const mo = open ? 1 : P(f.mo);
@@ -305,6 +314,18 @@ function shape(f) {
     if (f.cv === 'r') return t;
     if (f.cv === 's') return se(t, PHI);
     if (f.cv === 'c') return se(t, PHI * PHI);
+    if (f.cv === 'v') {
+      // borda virada: corpo cheio até 1 − 1/φ³ da altura e 1 − 1/φ⁴ da largura, depois a borda abre para fora
+      const my = 1 - P(-3), mx = 1 - P(-4);
+      if (t <= my) return mx * se(t / my, PHI * PHI);
+      return mx + (1 - mx) * ((t - my) / (1 - my)) ** PHI;
+    }
+    if (f.cv === 'q') {
+      // com ombro: parte de baixo cheia até 1/φ² da altura e 1 − 1/φ³ da largura, depois sobe reta até a borda
+      const my = P(-2), mx = 1 - P(-3);
+      if (t <= my) return mx * se(t / my, PHI * PHI);
+      return mx + (1 - mx) * (t - my) / (1 - my);
+    }
     // ogiva: parte de baixo redonda até 0,618 da altura e 0,618 da largura, depois abre em S até a borda
     const m = 1 / PHI;
     if (t <= m) return m * se(t / m, PHI);
@@ -435,6 +456,7 @@ function rows(c) {
   if (f.ped !== 'n') {
     out.push(['Altura do pé', c.yFoot, 'altura × ' + nm(f.ped)]);
     if (f.ped === -3) out.push(['Cintura do pé', c.stem, 'parte mais fina · pé × 0,618']);
+    if (f.ped === -2) out.push(['Cintura do pé', c.stem, 'parte mais fina · pé × 0,382']);
   }
   out.push(['Espessura da parede', c.wall, 'Ø máx. × ' + nm(f.pa) + ' (' + sym(f.pa) + ')']);
   out.push(['Espessura do fundo', c.floor, 'parede × 1,618 (φ)']);
@@ -446,7 +468,7 @@ function rows(c) {
 function relations(f) {
   const L = [
     free() ? ['Ø máx. ÷ altura', 'livre', 'vem do bloco'] : ['Ø máx. ÷ altura', nm(f.r), sym(f.r)],
-    ['Curva da parede', CURVE[f.cv], f.cv === 'r' ? 'linha reta' : f.cv === 'o' ? 'em S' : f.cv === 's' ? 'expoente φ' : 'expoente φ²'],
+    ['Curva da parede', CURVE[f.cv], f.cv === 'r' ? 'linha reta' : f.cv === 'o' ? 'em S' : f.cv === 's' ? 'expoente φ' : f.cv === 'v' ? 'abre a 0,764 da altura' : f.cv === 'q' ? 'quebra a 0,382 da altura' : 'expoente φ²'],
     f.b === 0 ? ['Ponto mais largo', 'na borda', 'aberto'] : ['Ponto mais largo a', nm(f.b) + ' da altura', sym(f.b)],
   ];
   if (f.b !== 0) L.push(['Boca = Ø máx. ×', nm(f.mo), sym(f.mo)]);
@@ -481,7 +503,7 @@ function renderOpts() {
     if (key === 'mo' && f.b === 0) continue;
     const o = OPT[key];
     const blk = key === 'r' && free();
-    h += `<div class="lbl">${o.t}${blk ? ' · no modo Bloco vem do bloco' : ''}</div><div class="seg opts" data-k="${key}">`;
+    h += `<div class="lbl">${o.t}${blk ? ' · no modo Bloco vem do bloco' : ''}</div><div class="seg opts${o.v.length > 5 ? ' many' : ''}" data-k="${key}">`;
     o.v.forEach((v, i) => {
       let dis = blk;
       if (key === 'cv') dis = !curveOk(f, v);
@@ -663,7 +685,7 @@ $('opts').addEventListener('click', e => {
   const v = o.v.find(x => String(x) === b.dataset.v);
   const f = {...st.f, [key]: v};
   let note = '';
-  if (!curveOk(f, f.cv)) { f.cv = 's'; note = 'A curva em S só existe no bowl aberto, então troquei para a curva suave.'; }
+  if (!curveOk(f, f.cv)) { f.cv = 's'; note = 'Essa curva só existe no bowl aberto, então troquei para a curva suave.'; }
   st.f = f; $('warn').textContent = note;
   save(); render();
 });
