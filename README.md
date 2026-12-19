@@ -1,17 +1,10 @@
-# Marcupim Áurea Calc
+# Áurea Calc by Marcupim
 
-Cálculo de proporção áurea para tornear vasos, com o logotipo MARCUPIM.
+Calculadoras de proporção áurea para torneiro, com o logotipo MARCUPIM. A tela inicial leva a duas partes:
 
-Abra no Safari do iPhone, toque em Compartilhar > Adicionar à Tela de Início e abra uma vez com internet. Depois disso ela funciona sem rede.
+- **Vasos** (`vasos.html`): altura, bojo, base, pescoço e boca; 11 modelos; bloco livre; salvar, exportar e importar modelos.
+- **Bowl** (`bowl.html`): boca, pé, ponto mais largo, parede, fundo e profundidade, com desenho em corte; 11 modelos (Áureo, Aberto, Calota, Ogiva, Borda fechada, Quilha, Tigela, Saladeira, Fruteira, Prato fundo, Esfera); bloco livre; salvar, exportar e importar modelos.
 
-## Modelos
+Tudo segue razões da proporção áurea (φ = 1,618). No bowl: Ø máximo ÷ altura de √φ a φ³; curva da parede reta, suave (superelipse φ), cheia (superelipse φ²) ou ogiva; parede = Ø máximo × 1/φ⁸, 1/φ⁷ ou 1/φ⁶ e fundo = parede × φ.
 
-Dez modelos prontos: Áureo, Clássico, Elegante, Sino, Gota, Esbelto, Bojudo, Moderno, Oriental e Luxo. Cada modelo guarda só razões da proporção áurea (φ = 1,618), então as medidas em mm saem da altura, do diâmetro ou do bloco que você digitar.
-
-- Altura ÷ diâmetro máximo: √φ (1,272), φ (1,618), φ√φ (2,058) ou φ² (2,618)
-- Altura do bojo: 0,236, 0,382 ou 0,618 da altura
-- Base, pescoço e boca: Ø máximo × 0,236, 0,382, 0,618 ou 0,786
-- Comprimento do pescoço: 0,146, 0,236 ou 0,382 da altura
-- Cintura do pé (opcional): base × 0,618, a 0,146 da altura
-
-Em "Ajustar a forma e salvar modelo" você troca cada parte, dá um nome e salva no aparelho. Exportar e Importar guardam uma cópia dos seus modelos num arquivo .json.
+Abra no Safari do iPhone, toque em Compartilhar > Adicionar à Tela de Início e abra uma vez com internet. Depois disso funciona sem rede. Os modelos salvos de vasos e de bowls ficam separados no aparelho.

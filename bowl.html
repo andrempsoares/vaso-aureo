@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Áurea Calc · Bowl</title>
+<meta name="claude:search" content="Áurea Calc by Marcupim, parte de bowls: calculadora de proporção áurea para tornear bowls de madeira, com o logotipo MARCUPIM. Você informa o diâmetro, a altura ou o bloco de madeira que tem, escolhe um modelo (Áureo, Aberto, Calota, Ogiva, Borda fechada, Quilha, Tigela, Saladeira, Fruteira, Prato fundo, Esfera) e a página dá boca, pé, ponto mais largo, parede, fundo e profundidade, com desenho em corte cotado. Funciona sem internet no iPhone.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Áurea Calc">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light;--bg:#f2f2f0;--card:#fff;--ink:#0b0b0b;--soft:#5d5d5a;--line:#e1e1dc;--gold:#a87308;--goldbg:#f6e7c2;--wood1:#c98b4e;--wood2:#8a5228;--on:#fff;--logo:none}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b0b0b;--card:#181817;--ink:#f4f4f1;--soft:#a9a9a3;--line:#2e2e2b;--gold:#e7b142;--goldbg:#3a2c0e;--wood1:#b97a40;--wood2:#6e3f1d;--on:#0b0b0b;--logo:invert(1)}}
+:root[data-theme=light]{color-scheme:light;--bg:#f2f2f0;--card:#fff;--ink:#0b0b0b;--soft:#5d5d5a;--line:#e1e1dc;--gold:#a87308;--goldbg:#f6e7c2;--wood1:#c98b4e;--wood2:#8a5228;--on:#fff;--logo:none}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b0b;--card:#181817;--ink:#f4f4f1;--soft:#a9a9a3;--line:#2e2e2b;--gold:#e7b142;--goldbg:#3a2c0e;--wood1:#b97a40;--wood2:#6e3f1d;--on:#0b0b0b;--logo:invert(1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1040px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 12px}
+header img.appicon{height:84px;width:84px;border-radius:19px;flex-shrink:0;box-shadow:0 0 0 1px var(--line)}
+.ttl em{display:block;font-style:normal;font-size:12px;font-weight:800;letter-spacing:.18em;color:var(--gold)}
+.ttl{text-align:right;line-height:1.15}
+.ttl b{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.ttl span{font-size:14px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:820px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}.side{position:sticky;top:12px}}
+.col{display:grid;gap:12px}
+/* No celular o desenho vem logo abaixo das medidas que você digita, para ver o vaso mudar na hora. */
+@media(max-width:819px){.col{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}}
+.card{background:var(--card);border-radius:18px;padding:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+.seg button{font-family:inherit;font-weight:600;font-size:15px;line-height:1.15;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);padding:6px 4px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg small{font-weight:400;opacity:.75}
+.lbl{font-size:14px;color:var(--soft);margin:12px 0 6px;font-weight:600}
+.lbl:first-child{margin-top:0}
+.field{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:8px}
+.field button{font-family:inherit;font-weight:700;font-size:28px;line-height:1;min-height:64px;border:0;border-radius:14px;background:var(--goldbg);color:var(--ink);cursor:pointer}
+.field input{font-family:inherit;font-weight:800;font-size:34px;line-height:1;text-align:center;width:100%;min-height:64px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:0 40px 0 8px;font-variant-numeric:tabular-nums}
+.unitin{position:relative}
+.unitin span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--soft);pointer-events:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two .field{grid-template-columns:minmax(0,1fr)}
+.two .field input{font-size:26px;min-height:56px}
+.two .lbl{margin-top:10px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:6px}
+.big div{background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px}
+.big span{display:block;font-size:14px;opacity:.8}
+.big b{display:block;font-size:clamp(30px,9vw,40px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:16px;font-weight:600;opacity:.8}
+.res{list-style:none;margin:0;padding:0}
+.res li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 2px;border-top:1px solid var(--line)}
+.res li:first-child{border-top:0}
+.res b{font-size:24px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0}
+.res small{display:block;font-size:13px;color:var(--soft)}
+.limit{font-size:14px;margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--goldbg)}
+.limit:empty{display:none}
+.draw{padding:6px 4px 2px}
+svg{display:block;width:100%;height:auto;max-height:420px;margin:0 auto}
+details summary{cursor:pointer;font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";font-size:24px;color:var(--soft)}
+details[open] summary::after{content:"−"}
+table{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 4px;text-align:right;border-top:1px solid var(--line)}
+th{font-size:13px;color:var(--soft);font-weight:600;border-top:0}
+th:first-child,td:first-child{text-align:left}
+td.b{font-weight:800}
+tr.mark td{color:var(--gold);font-weight:800}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{font-family:inherit;font-weight:600;font-size:16px;line-height:1;min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.msg{font-size:14px;color:var(--soft)}
+.foot{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
+.hide{display:none}
+.models{scrollbar-width:none;display:grid;grid-auto-flow:column;grid-auto-columns:92px;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.models button{scroll-snap-align:start;font-family:inherit;display:grid;justify-items:center;gap:2px;border:2px solid transparent;border-radius:14px;background:var(--bg);color:var(--ink);padding:8px 4px 7px;cursor:pointer;min-height:118px}
+.models button[aria-pressed=true]{border-color:var(--gold);background:var(--goldbg)}
+.models svg{width:44px;height:62px;max-height:none;margin:0}
+.models::-webkit-scrollbar{display:none}
+.models b{font-size:14px;font-weight:700;line-height:1.15;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+.models small{font-size:12px;color:var(--soft);line-height:1.1}
+.models .mine{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.04em}
+.mname{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px}
+.mname b{font-size:19px;font-weight:800}
+.mname span{font-size:13px;color:var(--soft)}
+.rel{list-style:none;margin:6px 0 0;padding:0;font-size:14px;color:var(--soft)}
+.rel li{padding:3px 0}
+.rel b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.seg.opts button{font-size:15px;min-height:48px}
+.seg.opts small{display:block;font-size:11px}
+.seg button:disabled{opacity:.3;cursor:not-allowed}
+.namein{font-family:inherit;font-size:17px;width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px}
+.save{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.btn.gold{background:var(--ink);color:var(--bg)}
+.btn.small{min-height:44px;padding:0 14px;font-size:15px}
+.warn{font-size:14px;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--goldbg)}
+.warn:empty{display:none}
+.models svg{width:62px;height:44px}
+.models{grid-auto-columns:96px}
+.models button{min-height:104px}
+.cap{font-size:14px;color:var(--soft);text-align:center;margin:4px 0 2px}
+.cap b{color:var(--ink);font-variant-numeric:tabular-nums}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;font-weight:600;font-size:17px;color:var(--gold);text-decoration:none}
+header a.iconlink{display:block;flex-shrink:0;border-radius:19px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Início</a>
+<header>
+  <a class="iconlink" href="./" aria-label="Voltar ao início"><img class="appicon" src="icon-512.png" alt="Logo Áurea Calc by Marcupim" width="84" height="84"></a>
+  <div class="ttl"><em>MARCUPIM</em><b>Áurea Calc</b><span id="ttlsub">Bowl · diâmetro ÷ altura = 1,618</span></div>
+</header>
+
+<div class="grid">
+  <div class="col">
+    <section class="o1 card" aria-label="Modelo do bowl">
+      <div class="lbl">Modelo</div>
+      <div class="models" id="models" role="group" aria-label="Escolher modelo"></div>
+      <div class="mname"><b id="mName"></b><span id="mRatio"></span></div>
+      <ul class="rel" id="rel"></ul>
+    </section>
+
+    <section class="o2 card" aria-label="Medida de partida">
+      <div class="lbl">Partir de</div>
+      <div class="seg" id="mode">
+        <button type="button" data-v="d">Diâmetro</button>
+        <button type="button" data-v="h">Altura</button>
+        <button type="button" data-v="b">Bloco</button>
+      </div>
+
+      <div id="single">
+        <div class="lbl" id="singleLbl">Diâmetro máximo do bowl</div>
+        <div class="field">
+          <button type="button" id="minus" aria-label="Diminuir">−</button>
+          <div class="unitin"><input id="val" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-labelledby="singleLbl"><span class="u"></span></div>
+          <button type="button" id="plus" aria-label="Aumentar">+</button>
+        </div>
+      </div>
+
+      <div id="block" class="hide">
+        <div class="two">
+          <div><div class="lbl" id="lbd">Diâmetro do bloco</div><div class="field"><div class="unitin"><input id="bd" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-labelledby="lbd"><span class="u"></span></div></div></div>
+          <div><div class="lbl" id="lbh">Espessura do bloco</div><div class="field"><div class="unitin"><input id="bh" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-labelledby="lbh"><span class="u"></span></div></div></div>
+          <div><div class="lbl" id="lsd">Sobra no diâmetro</div><div class="field"><div class="unitin"><input id="sd" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-labelledby="lsd"><span class="u"></span></div></div></div>
+          <div><div class="lbl" id="lsh">Sobra na espessura</div><div class="field"><div class="unitin"><input id="sh" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-labelledby="lsh"><span class="u"></span></div></div></div>
+        </div>
+        <p class="note">Sobra na espessura: espiga ou fixação na placa. Sobra no diâmetro: casca e desbaste.</p>
+      </div>
+
+      <div class="lbl">Unidade</div>
+      <div class="seg" id="unit">
+        <button type="button" data-v="cm">cm</button>
+        <button type="button" data-v="mm">mm</button>
+      </div>
+    </section>
+
+    <section class="o4 card" aria-label="Medidas do bowl">
+      <p class="limit" id="limit"></p>
+      <div class="big">
+        <div><span>Diâmetro máx.</span><b id="bD"></b></div>
+        <div><span>Altura</span><b id="bH"></b></div>
+      </div>
+      <ul class="res" id="res"></ul>
+      <div class="row">
+        <button type="button" class="btn" id="copy">Copiar medidas</button>
+        <span class="msg" id="msg" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="o5 card">
+      <details id="editbox">
+        <summary>Ajustar a forma e salvar modelo</summary>
+        <p class="note">Cada opção é uma razão da proporção áurea, então o bowl continua áureo em qualquer combinação.</p>
+        <div id="opts"></div>
+        <p class="warn" id="warn"></p>
+        <div class="lbl" id="lname">Nome do modelo</div>
+        <div class="save">
+          <input class="namein" id="name" maxlength="30" autocomplete="off" enterkeyhint="done" aria-labelledby="lname" placeholder="Ex.: Bowl de imbuia">
+          <button type="button" class="btn gold" id="saveBtn">Salvar</button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn small" id="delBtn">Apagar este modelo</button>
+        </div>
+        <div class="lbl">Cópia de segurança dos seus modelos</div>
+        <div class="row" style="margin-top:0">
+          <button type="button" class="btn small" id="expBtn">Exportar</button>
+          <button type="button" class="btn small" id="impBtn">Importar</button>
+          <input type="file" id="impFile" accept=".json,application/json" class="hide">
+        </div>
+        <p class="msg" id="msg2" aria-live="polite"></p>
+      </details>
+    </section>
+  </div>
+
+  <div class="col side">
+    <section class="o3 card draw" aria-label="Perfil do bowl com as medidas">
+      <svg id="svg" viewBox="0 0 360 330" role="img" aria-label="Desenho do bowl: metade de fora e metade em corte"></svg>
+      <p class="cap" id="cap"></p>
+    </section>
+
+    <section class="o6 card">
+      <details id="tabbox">
+        <summary>Diâmetro em cada altura</summary>
+        <p class="note">Alturas a partir da base. O diâmetro interno serve para conferir a parede com o compasso por dentro.</p>
+        <table>
+          <thead><tr><th>Altura</th><th>%</th><th>Ø fora</th><th>Ø dentro</th></tr></thead>
+          <tbody id="tab"></tbody>
+        </table>
+      </details>
+    </section>
+  </div>
+</div>
+
+<p class="foot">φ = 1,618 · 1/φ = 0,618 · 1/φ² = 0,382 · 1/φ³ = 0,236 · 1/φ⁴ = 0,146 · versão 4</p>
+</div>
+<script>
+{
+const PHI = (1 + Math.sqrt(5)) / 2;
+const P = e => PHI ** e;
+const KEY = 'bowl-aureo-v1';
+const MKEY = 'bowl-aureo-modelos';
+const APP = 'Marcupim Áurea Calc · Bowl';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Nome de cada razão áurea, pelo expoente de φ.
+const SYM = {'-8':'1/φ⁸','-7':'1/φ⁷','-6':'1/φ⁶','-5':'1/φ⁵','-4':'1/φ⁴','-3':'1/φ³','-2':'1/φ²','-1.5':'1/φ√φ','-1':'1/φ','-0.5':'1/√φ','0':'1','0.5':'√φ','1':'φ','1.5':'φ√φ','2':'φ²','3':'φ³'};
+const dec = (x, n = 3) => x.toLocaleString('pt-BR', {minimumFractionDigits:n, maximumFractionDigits:n});
+const nm = e => dec(P(e));
+const sym = e => SYM[String(e)] || ('φ^' + e);
+const CURVE = {r:'reta', s:'suave', c:'cheia', o:'ogiva'};
+
+// Opções de cada parte da forma. Números são expoentes de φ.
+const OPT = {
+  r:   {t:'Diâmetro máx. ÷ altura', v:[0.5, 1, 1.5, 2, 3]},
+  cv:  {t:'Curva da parede', v:['r', 's', 'c', 'o'], lab:['Reta<small>cone</small>', 'Suave<small>φ</small>', 'Cheia<small>φ²</small>', 'Ogiva<small>em S</small>']},
+  b:   {t:'Ponto mais largo', v:[0, -1, -2], lab:['Na borda<small>aberto</small>', '0,618<small>da altura</small>', '0,382<small>da altura</small>']},
+  mo:  {t:'Diâmetro da boca (borda fechada)', v:[-3, -2, -1, -0.5]},
+  base:{t:'Diâmetro do pé', v:[-3, -2, -1.5, -1]},
+  ped: {t:'Pé', v:['n', -5, -4, -3], lab:['Sem pé<small>base lisa</small>', 'Anel<small>0,090</small>', 'Anel<small>0,146</small>', 'Pé alto<small>0,236</small>']},
+  pa:  {t:'Espessura da parede', v:[-8, -7, -6], lab:['Fina<small>0,021</small>', 'Média<small>0,034</small>', 'Grossa<small>0,056</small>']},
+};
+const KEYS = ['r', 'cv', 'b', 'mo', 'base', 'ped', 'pa'];
+
+const PRESETS = [
+  {id:'aureo',     nome:'Áureo',         f:{r:1,   cv:'s', b:0,  mo:-1,   base:-2,   ped:'n', pa:-7}},
+  {id:'aberto',    nome:'Aberto',        f:{r:2,   cv:'r', b:0,  mo:-1,   base:-2,   ped:-5,  pa:-7}},
+  {id:'calota',    nome:'Calota',        f:{r:1.5, cv:'c', b:0,  mo:-1,   base:-3,   ped:'n', pa:-7}},
+  {id:'ogiva',     nome:'Ogiva',         f:{r:1,   cv:'o', b:0,  mo:-1,   base:-2,   ped:-5,  pa:-7}},
+  {id:'fechado',   nome:'Borda fechada', f:{r:1,   cv:'c', b:-1, mo:-1,   base:-2,   ped:'n', pa:-7}},
+  {id:'quilha',    nome:'Quilha',        f:{r:1.5, cv:'r', b:-1, mo:-0.5, base:-2,   ped:'n', pa:-7}},
+  {id:'tigela',    nome:'Tigela',        f:{r:0.5, cv:'s', b:0,  mo:-1,   base:-1.5, ped:-5,  pa:-7}},
+  {id:'saladeira', nome:'Saladeira',     f:{r:1.5, cv:'s', b:0,  mo:-1,   base:-1.5, ped:-5,  pa:-6}},
+  {id:'fruteira',  nome:'Fruteira',      f:{r:2,   cv:'s', b:0,  mo:-1,   base:-2,   ped:-3,  pa:-7}},
+  {id:'prato',     nome:'Prato fundo',   f:{r:3,   cv:'c', b:0,  mo:-1,   base:-1,   ped:-5,  pa:-8}},
+  {id:'esfera',    nome:'Esfera',        f:{r:0.5, cv:'c', b:-1, mo:-2,   base:-2,   ped:'n', pa:-7}},
+];
+
+// Regras que mantêm a forma possível: a ogiva só existe no bowl aberto.
+const curveOk = (f, cv) => !(cv === 'o' && f.b !== 0);
+
+// Ajusta qualquer forma (por exemplo, um arquivo importado) às razões áureas da lista.
+function snap(f) {
+  let off = false;
+  const out = {};
+  for (const k of KEYS) {
+    const o = OPT[k], raw = f && f[k];
+    if (k === 'cv' || k === 'ped') {
+      const ok = o.v.includes(raw);
+      out[k] = ok ? raw : (k === 'cv' ? 's' : 'n');
+      if (!ok) off = true;
+      continue;
+    }
+    const x = typeof raw === 'number' && isFinite(raw) ? raw : NaN;
+    let best = o.v[0];
+    if (isFinite(x)) for (const e of o.v) if (Math.abs(P(e) - P(x)) < Math.abs(P(best) - P(x))) best = e;
+    if (!isFinite(x) || Math.abs(best - x) > 1e-6) off = true;
+    out[k] = best;
+  }
+  if (!curveOk(out, out.cv)) { out.cv = 's'; off = true; }
+  return {f: out, off};
+}
+
+// Perfil de fora, em frações: y da altura (0 = apoio), resposta = fração do diâmetro máximo.
+function shape(f) {
+  const base = P(f.base);
+  const y0 = f.ped === 'n' ? 0 : P(f.ped);
+  const d0 = f.ped === -3 ? base / PHI : base;   // pé alto afina até base ÷ φ
+  const open = f.b === 0;
+  const yB = open ? 1 : P(f.b);
+  const mo = open ? 1 : P(f.mo);
+  // Curvas em superelipse: saem deitadas do pé (como um bowl de verdade) e chegam em pé no ponto mais largo.
+  const se = (t, p) => (1 - (1 - t) ** p) ** (1 / p);
+  const g = t => {
+    t = Math.max(0, Math.min(1, t));
+    if (f.cv === 'r') return t;
+    if (f.cv === 's') return se(t, PHI);
+    if (f.cv === 'c') return se(t, PHI * PHI);
+    // ogiva: parte de baixo redonda até 0,618 da altura e 0,618 da largura, depois abre em S até a borda
+    const m = 1 / PHI;
+    if (t <= m) return m * se(t / m, PHI);
+    return m + (1 - m) * ((t - m) / (1 - m)) ** (PHI * PHI);
+  };
+  const fn = y => {
+    if (y <= 0) return base;
+    if (y < y0) { const t = y / y0, sm = t * t * (3 - 2 * t); return base - (base - d0) * sm; }
+    if (y <= yB) return d0 + (1 - d0) * g(Math.min(1, (y - y0) / (yB - y0)));
+    if (y >= 1) return mo;
+    const s = (y - yB) / (1 - yB);
+    return mo + (1 - mo) * (1 - s ** (PHI * PHI));
+  };
+  return {fn, y0, d0, yB, mo, base, open};
+}
+
+// Estado guardado no aparelho.
+let st = {mode:'d', unit:'cm', h:25 / PHI, d:25, bd:30, bh:12, sd:1, sh:2, tab:false, model:'aureo', f:null, edit:false};
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') st = Object.assign(st, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+let mine = [];
+try { const a = JSON.parse(localStorage.getItem(MKEY) || '[]'); if (Array.isArray(a)) mine = a.filter(x => x && x.id && x.nome).map(x => ({id:String(x.id), nome:String(x.nome).slice(0, 30), f:snap(x.f).f})); } catch (e) {}
+const saveMine = () => { try { localStorage.setItem(MKEY, JSON.stringify(mine)); return true; } catch (e) { return false; } };
+const allModels = () => [...PRESETS, ...mine];
+const findModel = id => allModels().find(x => x.id === id);
+if (!findModel(st.model)) st.model = 'aureo';
+st.f = snap(st.f || findModel(st.model).f).f;
+const same = (a, b) => KEYS.every(k => a[k] === b[k] || (typeof a[k] === 'number' && typeof b[k] === 'number' && Math.abs(a[k] - b[k]) < 1e-9) || (k === 'mo' && a.b === 0 && b.b === 0));
+const curName = () => { const m = findModel(st.model); return m ? m.nome + (same(m.f, st.f) ? '' : ' (ajustado)') : 'Modelo'; };
+
+const k = () => st.unit === 'mm' ? 10 : 1;
+const fmt = cm => {
+  const v = cm * k();
+  return st.unit === 'mm'
+    ? Math.round(v).toLocaleString('pt-BR')
+    : (Math.round(v * 10) / 10).toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:1});
+};
+const fmtU = cm => fmt(cm) + ' ' + st.unit;
+const toIn = cm => st.unit === 'mm' ? String(Math.round(cm * 100) / 10).replace('.', ',') : String(Math.round(cm * 100) / 100).replace('.', ',');
+const num = s => parseFloat(String(s).replace(/\s/g, '').replace(',', '.'));
+const parse = s => { const v = num(s); return isFinite(v) && v > 0 ? v / k() : null; };
+const parse0 = s => { const v = num(s); return isFinite(v) && v >= 0 ? v / k() : null; };
+
+// No modo Bloco o diâmetro e a espessura valem cada um por si: as alturas (pé, ponto mais largo)
+// saem da espessura e os diâmetros (pé, boca, parede) saem do diâmetro, sempre por φ.
+const free = () => st.mode === 'b';
+
+// Parede por dentro: o perfil de fora deslocado para dentro pela espessura da parede.
+function inside(sh, H, D, wall, yFloor) {
+  const n = 240, out = [];
+  const X = y => sh.fn(y / H) * D / 2;
+  for (let i = 0; i <= n; i++) {
+    const y = sh.y0 * H + (H - sh.y0 * H) * i / n;
+    const e = H * 1e-4;
+    const dx = X(Math.min(H, y + e)) - X(Math.max(0, y - e)), dy = Math.min(H, y + e) - Math.max(0, y - e);
+    const L = Math.hypot(dx, dy) || 1;
+    out.push([X(y) - wall * dy / L, y + wall * dx / L]);
+  }
+  // termina exatamente na altura da borda
+  let pts = out.filter(p => p[1] <= H);
+  const a = pts[pts.length - 2], b = pts[pts.length - 1];
+  if (b && b[1] < H && a) {
+    const t = (H - b[1]) / ((b[1] - a[1]) || 1e-9);
+    pts.push([b[0] + (b[0] - a[0]) * t, H]);
+  }
+  // mantém só o que fica acima do fundo, sem voltar para baixo
+  const up = [];
+  for (const p of pts) if (p[1] >= yFloor + wall * 0.6 && p[0] > 0 && (!up.length || p[1] > up[up.length - 1][1])) up.push(p);
+  if (up.length < 2) return null;
+  // concordância do fundo: curva que sai do fundo plano e encontra a parede na mesma direção
+  const p1 = up[0], p2 = up[1];
+  const slope = (p2[0] - p1[0]) / ((p2[1] - p1[1]) || 1e-9);
+  const cx = Math.max(0, Math.min(p1[0], p1[0] - (p1[1] - yFloor) * slope));
+  const fil = [];
+  const f0 = [cx * 0.55, yFloor];
+  for (let i = 0; i <= 12; i++) {
+    const t = i / 12, u = 1 - t;
+    fil.push([u * u * f0[0] + 2 * u * t * cx + t * t * p1[0], u * u * f0[1] + 2 * u * t * yFloor + t * t * p1[1]]);
+  }
+  return [[0, yFloor], ...fil, ...up.slice(1)];
+}
+const atY = (poly, y) => {
+  if (!poly || y < poly[0][1] - 0.02) return null;
+  if (y <= poly[0][1]) return poly[0][0];
+  for (let i = 1; i < poly.length; i++) {
+    const [x1, y1] = poly[i - 1], [x2, y2] = poly[i];
+    if (y <= y2 + 1e-9) return y2 === y1 ? x2 : x1 + (x2 - x1) * (y - y1) / (y2 - y1);
+  }
+  return poly[poly.length - 1][0];
+};
+
+function calc() {
+  const f = st.f;
+  let H, D, ratio = P(f.r), lim = '';
+  if (st.mode === 'd') { D = st.d; H = D / ratio; }
+  else if (st.mode === 'h') { H = st.h; D = H * ratio; }
+  else {
+    const De = st.bd - st.sd, He = st.bh - st.sh;
+    if (De <= 0 || He <= 0) return null;
+    H = He; D = De; ratio = D / H;
+    lim = 'Usa o bloco todo: ' + fmtU(D) + ' de diâmetro e ' + fmtU(H) + ' de altura, já tirando as sobras. As alturas seguem φ dentro da espessura, e os diâmetros seguem φ dentro do diâmetro.';
+  }
+  const sh = shape(f);
+  const wall = P(f.pa) * D, floor = wall * PHI;
+  const yFoot = sh.y0 * H, yFloor = yFoot + floor;
+  let warn = '';
+  if (yFloor > H * 0.8) warn = 'Parede grossa demais para um bowl tão raso. Escolha parede mais fina ou outro modelo.';
+  const inn = warn ? null : inside(sh, H, D, wall, yFloor);
+  if (!inn && !warn) warn = 'Essa combinação não deixa espaço por dentro. Escolha parede mais fina.';
+  const r = y => sh.fn(y / H) * D / 2;
+  const ri = y => atY(inn, y);
+  const top = sh.mo * D, topIn = inn ? 2 * inn[inn.length - 1][0] : 0;
+  const yB = sh.yB * H;
+  return {f, sh, H, D, ratio, foot: sh.base * D, stem: sh.d0 * D, yFoot, yB, top, topIn, wall, floor, yFloor, depth: H - yFloor, inn, r, ri, lim, warn};
+}
+const ratioTxt = c => dec(c.ratio) + (free() ? ' (do bloco)' : '');
+
+function rows(c) {
+  const f = c.f, open = c.sh.open;
+  const out = [
+    ['Diâmetro da boca', c.top, open ? 'igual ao Ø máx., o bowl abre até a borda' : 'borda fechada · Ø máx. × ' + nm(f.mo)],
+  ];
+  if (!open) {
+    out.push(['Altura do ponto mais largo', c.yB, 'da base · altura × ' + nm(f.b)]);
+    out.push(['Do ponto mais largo à boca', c.H - c.yB, 'onde a borda fecha']);
+  }
+  out.push(['Diâmetro do pé', c.foot, 'onde apoia · Ø máx. × ' + nm(f.base)]);
+  if (f.ped !== 'n') {
+    out.push(['Altura do pé', c.yFoot, 'altura × ' + nm(f.ped)]);
+    if (f.ped === -3) out.push(['Cintura do pé', c.stem, 'parte mais fina · pé × 0,618']);
+  }
+  out.push(['Espessura da parede', c.wall, 'Ø máx. × ' + nm(f.pa) + ' (' + sym(f.pa) + ')']);
+  out.push(['Espessura do fundo', c.floor, 'parede × 1,618 (φ)']);
+  out.push(['Profundidade por dentro', c.depth, 'da borda até o fundo, no centro']);
+  out.push(['Boca por dentro', c.topIn, 'diâmetro interno na borda']);
+  return out;
+}
+
+function relations(f) {
+  const L = [
+    free() ? ['Ø máx. ÷ altura', 'livre', 'vem do bloco'] : ['Ø máx. ÷ altura', nm(f.r), sym(f.r)],
+    ['Curva da parede', CURVE[f.cv], f.cv === 'r' ? 'linha reta' : f.cv === 'o' ? 'em S' : f.cv === 's' ? 'expoente φ' : 'expoente φ²'],
+    f.b === 0 ? ['Ponto mais largo', 'na borda', 'aberto'] : ['Ponto mais largo a', nm(f.b) + ' da altura', sym(f.b)],
+  ];
+  if (f.b !== 0) L.push(['Boca = Ø máx. ×', nm(f.mo), sym(f.mo)]);
+  L.push(['Pé = Ø máx. ×', nm(f.base), sym(f.base)]);
+  if (f.ped !== 'n') L.push(['Altura do pé', nm(f.ped) + ' da altura', sym(f.ped)]);
+  L.push(['Parede = Ø máx. ×', nm(f.pa), sym(f.pa) + ', fundo = parede × φ']);
+  return L.map(([a, b, s]) => `<li>${a} <b>${b}</b> (${s})</li>`).join('');
+}
+
+function mini(f) {
+  const sh = shape(f), ratio = P(f.r);
+  const Wd = 62, Ht = 44, sc = Math.min((Wd - 4) / ratio, (Ht - 6));
+  const D = ratio * sc, H = sc;
+  const cx = Wd / 2, by = Ht / 2 + H / 2, n = 40, R = [], Lf = [];
+  for (let i = 0; i <= n; i++) {
+    const y = i / n, x = sh.fn(y) * D / 2, yy = by - y * H;
+    R.push(`${(cx + x).toFixed(1)},${yy.toFixed(1)}`);
+    Lf.unshift(`${(cx - x).toFixed(1)},${yy.toFixed(1)}`);
+  }
+  return `<svg viewBox="0 0 ${Wd} ${Ht}" aria-hidden="true"><path d="M${R.join(' L')} L${Lf.join(' L')} Z" style="fill:var(--wood1)"/></svg>`;
+}
+
+function renderModels() {
+  $('models').innerHTML = allModels().map(m =>
+    `<button type="button" data-id="${esc(m.id)}" aria-pressed="${m.id === st.model}">${mini(m.f)}<b>${esc(m.nome)}</b>${m.id[0] === 'u' ? '<span class="mine">seu</span>' : `<small>${nm(m.f.r)}</small>`}</button>`).join('');
+}
+
+function renderOpts() {
+  const f = st.f;
+  let h = '';
+  for (const key of KEYS) {
+    if (key === 'mo' && f.b === 0) continue;
+    const o = OPT[key];
+    const blk = key === 'r' && free();
+    h += `<div class="lbl">${o.t}${blk ? ' · no modo Bloco vem do bloco' : ''}</div><div class="seg opts" data-k="${key}">`;
+    o.v.forEach((v, i) => {
+      let dis = blk;
+      if (key === 'cv') dis = !curveOk(f, v);
+      const lab = o.lab ? o.lab[i] : `${nm(v)}<small>${sym(v)}</small>`;
+      h += `<button type="button" data-v="${v}" aria-pressed="${f[key] === v}"${dis ? ' disabled' : ''}>${lab}</button>`;
+    });
+    h += '</div>';
+  }
+  $('opts').innerHTML = h;
+  const m = findModel(st.model);
+  const isMine = m && m.id[0] === 'u';
+  $('delBtn').classList.toggle('hide', !isMine);
+  $('saveBtn').textContent = isMine && $('name').value.trim() === m.nome ? 'Atualizar' : 'Salvar';
+}
+
+function render() {
+  for (const g of ['mode', 'unit'])
+    for (const b of $(g).children) b.setAttribute('aria-pressed', String(b.dataset.v == st[g]));
+  $('single').classList.toggle('hide', st.mode === 'b');
+  $('block').classList.toggle('hide', st.mode !== 'b');
+  $('singleLbl').textContent = st.mode === 'd' ? 'Diâmetro máximo do bowl' : 'Altura total do bowl';
+  for (const s of document.querySelectorAll('.u')) s.textContent = st.unit;
+  const set = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = toIn(v); };
+  set('val', st.mode === 'd' ? st.d : st.h);
+  set('bd', st.bd); set('bh', st.bh); set('sd', st.sd); set('sh', st.sh);
+
+  renderModels();
+  renderOpts();
+  $('mName').textContent = curName();
+  $('rel').innerHTML = relations(st.f);
+
+  const c = calc();
+  const rt = c ? ratioTxt(c) : '–';
+  $('mRatio').textContent = 'Ø máx. ÷ altura = ' + rt;
+  $('ttlsub').textContent = 'Bowl · diâmetro ÷ altura = ' + rt;
+  $('tabbox').open = !!st.tab;
+  $('editbox').open = !!st.edit;
+  if (!c) {
+    $('limit').textContent = 'O bloco precisa ser maior que as sobras.';
+    $('bH').textContent = '–'; $('bD').textContent = '–';
+    $('res').innerHTML = ''; $('tab').innerHTML = ''; $('svg').innerHTML = ''; $('cap').textContent = '';
+    return;
+  }
+  $('limit').textContent = [c.lim, c.warn].filter(Boolean).join(' ');
+  $('bH').innerHTML = fmt(c.H) + ' <small>' + st.unit + '</small>';
+  $('bD').innerHTML = fmt(c.D) + ' <small>' + st.unit + '</small>';
+  $('res').innerHTML = rows(c).map(([n, v, s]) =>
+    `<li><span>${n}<small>${s}</small></span><b>${fmtU(v)}</b></li>`).join('');
+
+  const marks = [];
+  if (c.f.ped !== 'n') marks.push([c.yFoot / c.H, ' pé']);
+  marks.push([c.yFloor / c.H, ' fundo']);
+  if (!c.sh.open) marks.push([c.yB / c.H, ' mais largo']);
+  const steps = [];
+  for (let i = 0; i <= 10; i++) steps.push(i / 10);
+  const all = [...new Set([...steps, ...marks.map(x => x[0])].map(x => Math.round(x * 1000) / 1000))].filter(x => x <= 1).sort((a, b) => a - b);
+  $('tab').innerHTML = all.map(fr => {
+    const y = fr * c.H, mk = marks.find(x => Math.abs(x[0] - fr) < 0.0005);
+    const pct = (Math.round(fr * 1000) / 10).toLocaleString('pt-BR') + '%';
+    const xi = c.ri(y);
+    return `<tr class="${mk ? 'mark' : ''}"><td>${fmtU(y)}</td><td>${pct}${mk ? mk[1] : ''}</td><td class="b">${fmtU(2 * c.r(y))}</td><td>${xi == null ? '–' : fmtU(2 * xi)}</td></tr>`;
+  }).join('');
+
+  draw(c);
+}
+
+// Desenho: metade esquerda vista de fora, metade direita em corte (parede e fundo).
+function draw(c) {
+  const W = 360, Hh = 330;
+  const L = 64, R = 296, T = 40, B = 268;
+  const s = Math.min((R - L) / c.D, (B - T) / c.H);
+  const cx = (L + R) / 2, by = B;
+  const X = x => cx + x * s, Y = y => by - y * s;
+  const n = 160, pts = [];
+  for (let i = 0; i <= n; i++) { const y = c.H * i / n; pts.push([c.r(y), y]); }
+  const right = pts.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`);
+  const left = pts.slice().reverse().map(([x, y]) => `${X(-x).toFixed(1)},${Y(y).toFixed(1)}`);
+  const outL = `M${X(0)},${Y(0)} L${pts.map(([x, y]) => `${X(-x).toFixed(1)},${Y(y).toFixed(1)}`).join(' L')} L${X(0)},${Y(c.H)} Z`;
+  let sec = '', hollow = '';
+  if (c.inn) {
+    const inR = c.inn.slice().reverse().map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`);
+    sec = `M${X(0)},${Y(0)} L${right.join(' L')} L${inR.join(' L')} Z`;
+    hollow = `M${c.inn.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' L')} L${X(0)},${Y(c.H)} Z`;
+  } else sec = `M${X(0)},${Y(0)} L${right.join(' L')} L${X(0)},${Y(c.H)} Z`;
+  const xL = X(-c.D / 2), xR = X(c.D / 2), yT = Y(c.H), yB0 = Y(0);
+  const ar = (x1, y1, x2, y2) => `<line class="dim" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-start="url(#a)" marker-end="url(#a)"/>`;
+  const tx = (x, y, t, a = 'middle', cls = 't') => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+  const box = (x, y, t, cls = 'g', w = 7.6) => `<rect x="${x - t.length * w / 2 - 5}" y="${y - 14}" width="${t.length * w + 10}" height="19" rx="4" style="fill:var(--card)" opacity=".9"/>` + tx(x, y, t, 'middle', cls);
+  const gx = Math.max(xR + 14, R + 6);
+  const hx = Math.min(xL - 16, L - 8);
+  const yBel = Y(c.yB);
+  let svg = `
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 Z" style="fill:var(--ink)"/></marker>
+    <linearGradient id="w" x1="0" x2="1"><stop offset="0" style="stop-color:var(--wood2)"/><stop offset=".7" style="stop-color:var(--wood1)"/><stop offset="1" style="stop-color:var(--wood1)"/></linearGradient>
+    <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--wood2)" stroke-width="1.6"/></pattern>
+  </defs>
+  <style>
+    .t{font:600 13px -apple-system,system-ui,sans-serif;fill:var(--ink)}
+    .g{font:800 14px -apple-system,system-ui,sans-serif;fill:var(--gold)}
+    .s{font:400 12px -apple-system,system-ui,sans-serif;fill:var(--soft)}
+    .dim{stroke:var(--ink);stroke-width:1.2}
+    .ext{stroke:var(--soft);stroke-width:.8;stroke-dasharray:3 3}
+  </style>
+  <rect x="${xL}" y="${yT}" width="${xR - xL}" height="${yB0 - yT}" style="fill:var(--goldbg)" opacity=".5" rx="2"/>
+  <path d="${outL}" fill="url(#w)"/>
+  <path d="${sec}" style="fill:var(--wood1)"/>
+  <path d="${sec}" fill="url(#h)" opacity=".55"/>
+  ${hollow ? `<path d="${hollow}" style="fill:var(--card)"/>` : ''}
+  <path d="M${right.join(' L')}" fill="none" style="stroke:var(--wood2)" stroke-width="1.2"/>
+  <line x1="${cx}" y1="${yT - 12}" x2="${cx}" y2="${yB0 + 10}" style="stroke:var(--soft)" stroke-width=".8" stroke-dasharray="8 3 2 3"/>
+  `;
+  // altura total, à esquerda
+  svg += `<line class="ext" x1="${X(-c.foot / 2) - 4}" y1="${yB0}" x2="${hx - 6}" y2="${yB0}"/>`;
+  svg += `<line class="ext" x1="${X(-c.top / 2) - 4}" y1="${yT}" x2="${hx - 6}" y2="${yT}"/>`;
+  svg += ar(hx, yT, hx, yB0);
+  const hl = 'altura ' + fmtU(c.H);
+  if (yB0 - yT >= hl.length * 7.4 + 8) svg += `<g transform="translate(${hx - 8},${(yT + yB0) / 2}) rotate(-90)">${tx(0, 0, hl, 'middle', 'g')}</g>`;
+  else svg += tx(4, yB0 + 38, hl, 'start', 'g');
+  // boca, em cima
+  svg += ar(X(-c.top / 2), yT - 8, X(c.top / 2), yT - 8);
+  svg += tx(cx, yT - 14, (c.sh.open ? '⌀ máx. = boca ' : 'boca ⌀ ') + fmtU(c.top), 'middle', c.sh.open ? 'g' : 't');
+  // diâmetro máximo, quando a borda fecha
+  if (!c.sh.open) {
+    svg += `<line class="ext" x1="${xL}" y1="${yBel}" x2="${xR}" y2="${yBel}"/>`;
+    svg += ar(xL + 2, yBel, xR - 2, yBel);
+    svg += box(X(-c.D / 4), yBel - 6, '⌀ ' + fmtU(c.D));
+    // altura do ponto mais largo, à direita
+    svg += `<line class="ext" x1="${xR + 2}" y1="${yBel}" x2="${gx + 6}" y2="${yBel}"/>`;
+    svg += `<line class="ext" x1="${X(c.foot / 2) + 4}" y1="${yB0}" x2="${gx + 6}" y2="${yB0}"/>`;
+    svg += ar(gx, yBel, gx, yB0);
+    const lb = 'mais largo ' + fmtU(c.yB);
+    if (yB0 - yBel >= lb.length * 7 + 8) svg += `<g transform="translate(${gx + 16},${(yBel + yB0) / 2}) rotate(-90)">${tx(0, 0, lb)}</g>`;
+    else svg += tx(gx + 6, (yBel + yB0) / 2 + 4, fmtU(c.yB), 'start');
+  }
+  // pé, embaixo (com a altura do pé, quando tem)
+  svg += ar(X(-c.foot / 2), yB0 + 18, X(c.foot / 2), yB0 + 18);
+  svg += `<line class="ext" x1="${X(-c.foot / 2)}" y1="${yB0}" x2="${X(-c.foot / 2)}" y2="${yB0 + 24}"/><line class="ext" x1="${X(c.foot / 2)}" y1="${yB0}" x2="${X(c.foot / 2)}" y2="${yB0 + 24}"/>`;
+  svg += tx(cx + (yB0 - yT < 110 ? 40 : 0), yB0 + 38, 'pé ⌀ ' + fmtU(c.foot) + (c.f.ped !== 'n' ? ' · ' + fmtU(c.yFoot) + ' de altura' : ''));
+  if (c.f.ped !== 'n') {
+    const yf = Y(c.yFoot), xs = X(-c.stem / 2);
+    svg += `<line class="ext" x1="${xs - 3}" y1="${yf}" x2="${Math.min(xs - 3, xL) - 8}" y2="${yf}"/>`;
+  }
+  // profundidade por dentro, no oco
+  if (c.inn) {
+    const yF = Y(c.yFloor), xd = cx + 14;
+    svg += ar(xd, yT, xd, yF);
+    const lab = 'prof. ' + fmtU(c.depth);
+    if (yF - yT >= lab.length * 7 + 8) svg += `<g transform="translate(${xd + 13},${(yT + yF) / 2}) rotate(-90)">${tx(0, 0, lab, 'middle', 'g')}</g>`;
+    else svg += tx(xd + 6, Math.min(yT + 17, yF - 3), fmtU(c.depth), 'start', 'g');
+  }
+  svg += tx(W / 2, Hh - 4, curName() + ' · Ø ÷ altura = ' + ratioTxt(c), 'middle', 's');
+  $('svg').innerHTML = svg;
+  $('cap').innerHTML = `Esquerda: vista de fora. Direita: corte. Parede <b>${fmtU(c.wall)}</b> · fundo <b>${fmtU(c.floor)}</b>`;
+  const top = Math.max(0, Math.floor(yT - 34));
+  $('svg').setAttribute('viewBox', `0 ${top} ${W} ${Hh - top}`);
+}
+
+const bindSeg = (id, key) => $(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  st[key] = b.dataset.v; save(); render();
+});
+bindSeg('mode', 'mode');
+$('unit').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  st.unit = b.dataset.v; save(); document.activeElement?.blur?.(); render();
+});
+$('models').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const m = findModel(b.dataset.id); if (!m) return;
+  st.model = m.id; st.f = {...m.f};
+  $('name').value = m.id[0] === 'u' ? m.nome : '';
+  $('warn').textContent = ''; $('msg2').textContent = '';
+  save(); render();
+});
+$('opts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const key = b.closest('[data-k]').dataset.k, o = OPT[key];
+  const v = o.v.find(x => String(x) === b.dataset.v);
+  const f = {...st.f, [key]: v};
+  let note = '';
+  if (!curveOk(f, f.cv)) { f.cv = 's'; note = 'A curva em S só existe no bowl aberto, então troquei para a curva suave.'; }
+  st.f = f; $('warn').textContent = note;
+  save(); render();
+});
+$('val').addEventListener('input', e => {
+  const v = parse(e.target.value); if (v == null) return;
+  if (st.mode === 'd') st.d = v; else st.h = v;
+  save(); render();
+});
+for (const id of ['bd', 'bh']) $(id).addEventListener('input', e => { const v = parse(e.target.value); if (v == null) return; st[id] = v; save(); render(); });
+for (const id of ['sd', 'sh']) $(id).addEventListener('input', e => { const v = parse0(e.target.value); if (v == null) return; st[id] = v; save(); render(); });
+for (const id of ['val', 'bd', 'bh', 'sd', 'sh']) {
+  $(id).addEventListener('blur', render);
+  $(id).addEventListener('focus', e => { try { e.target.select(); } catch (x) {} });
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+}
+const step = dir => {
+  const key = st.mode === 'd' ? 'd' : 'h';
+  const inc = 0.5; // 0,5 cm ou 5 mm
+  st[key] = Math.max(inc, Math.round((st[key] + dir * inc) * 100) / 100);
+  save(); document.activeElement?.blur?.(); render();
+};
+$('minus').addEventListener('click', () => step(-1));
+$('plus').addEventListener('click', () => step(1));
+$('tabbox').addEventListener('toggle', () => { st.tab = $('tabbox').open; save(); });
+$('editbox').addEventListener('toggle', () => { st.edit = $('editbox').open; save(); });
+$('name').addEventListener('input', renderOpts);
+$('name').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+
+const say = t => { $('msg2').textContent = t; };
+$('saveBtn').addEventListener('click', () => {
+  const nome = $('name').value.trim().slice(0, 30);
+  if (!nome) { say('Dê um nome ao modelo antes de salvar.'); $('name').focus(); return; }
+  if (PRESETS.some(p => p.nome.toLowerCase() === nome.toLowerCase())) { say('Esse nome já é de um modelo pronto. Escolha outro.'); return; }
+  const ex = mine.find(m => m.nome.toLowerCase() === nome.toLowerCase());
+  if (ex) {
+    if (ex.id !== st.model && !confirm('Já existe um modelo seu chamado "' + ex.nome + '". Substituir?')) return;
+    ex.f = {...st.f}; st.model = ex.id;
+  } else {
+    const id = 'u' + Date.now().toString(36);
+    mine.push({id, nome, f:{...st.f}}); st.model = id;
+  }
+  say(saveMine() ? 'Modelo "' + nome + '" salvo neste aparelho.' : 'Não deu para salvar aqui. Confira se o Safari não está em navegação privada.');
+  save(); render();
+});
+$('delBtn').addEventListener('click', () => {
+  const m = findModel(st.model); if (!m || m.id[0] !== 'u') return;
+  if (!confirm('Apagar o modelo "' + m.nome + '"?')) return;
+  mine = mine.filter(x => x.id !== m.id); saveMine();
+  st.model = 'aureo'; st.f = {...PRESETS[0].f}; $('name').value = '';
+  say('Modelo "' + m.nome + '" apagado.');
+  save(); render();
+});
+$('expBtn').addEventListener('click', async () => {
+  if (!mine.length) { say('Você ainda não tem modelos salvos para exportar.'); return; }
+  const data = JSON.stringify({app:APP, versao:1, exportado:new Date().toISOString(), modelos:mine.map(m => ({nome:m.nome, forma:m.f}))}, null, 1);
+  const nomeArq = 'aurea-calc-bowls-' + new Date().toISOString().slice(0, 10) + '.json';
+  try {
+    const file = new File([data], nomeArq, {type:'application/json'});
+    if (navigator.canShare && navigator.canShare({files:[file]})) {
+      await navigator.share({files:[file], title:'Modelos de bowl do Áurea Calc'});
+      say('Arquivo pronto. Guarde em Arquivos ou no iCloud Drive.');
+      return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+  a.download = nomeArq; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  say('Arquivo ' + nomeArq + ' baixado.');
+});
+$('impBtn').addEventListener('click', () => $('impFile').click());
+$('impFile').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  let j;
+  try { j = JSON.parse(await file.text()); } catch (x) { say('Esse arquivo não é uma cópia dos modelos de bowl do Áurea Calc.'); return; }
+  const list = Array.isArray(j) ? j : (j && Array.isArray(j.modelos) ? j.modelos : null);
+  if (!list || (j && j.app && j.app !== APP)) { say('Esse arquivo não é uma cópia dos modelos de bowl do Áurea Calc.'); return; }
+  let novos = 0, trocados = 0, ajustados = 0;
+  for (const it of list) {
+    const nome = it && String(it.nome || '').trim().slice(0, 30);
+    if (!nome || PRESETS.some(p => p.nome.toLowerCase() === nome.toLowerCase())) continue;
+    const sn = snap(it.forma || it.f);
+    if (sn.off) ajustados++;
+    const ex = mine.find(m => m.nome.toLowerCase() === nome.toLowerCase());
+    if (ex) { ex.f = sn.f; trocados++; }
+    else { mine.push({id:'u' + Date.now().toString(36) + novos, nome, f:sn.f}); novos++; }
+  }
+  saveMine();
+  let t = novos + ' modelo(s) novo(s), ' + trocados + ' atualizado(s).';
+  if (ajustados) t += ' Ajustei ' + ajustados + ' para seguir a proporção áurea.';
+  say(t); render();
+});
+
+$('copy').addEventListener('click', () => {
+  const c = calc(); if (!c) return;
+  const txt = APP + ' · ' + curName() + ' (Ø ÷ altura = ' + ratioTxt(c) + ')\n' +
+    [['Diâmetro máximo', c.D], ['Altura total', c.H], ...rows(c)].map(([n, v]) => n + ': ' + fmtU(v)).join('\n');
+  const done = ok => { $('msg').textContent = ok ? 'Copiado.' : 'Não deu para copiar aqui.'; setTimeout(() => { $('msg').textContent = ''; }, 2500); };
+  try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+});
+
+{ const m = findModel(st.model); if (m && m.id[0] === 'u') $('name').value = m.nome; }
+render();
+
+// funciona offline depois da primeira abertura, quando hospedada num site comum
+try {
+  if ('serviceWorker' in navigator && location.protocol === 'https:')
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+} catch (e) {}
+}
+</script>
+</body>
+</html>

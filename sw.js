@@ -1,6 +1,7 @@
-// Marcupim Áurea Calc: guarda os arquivos no iPhone para funcionar sem internet.
-const CACHE = 'aurea-calc-v7';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+// Áurea Calc by Marcupim: guarda as páginas no iPhone para funcionar sem internet.
+const CACHE = 'aurea-calc-v8';
+const FILES = ['./', './index.html', './vasos.html', './bowl.html', './manifest.webmanifest',
+  './icon-180.png', './icon-192.png', './icon-512.png', './marcupim.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -12,7 +13,7 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-// A página em si vem da internet quando há rede (para pegar versões novas na hora),
+// Cada página vem da internet quando há rede (para pegar versões novas na hora),
 // com até 3 segundos de espera; sem rede, vem do que está guardado.
 // O resto responde do que está guardado e atualiza em segundo plano.
 self.addEventListener('fetch', e => {
@@ -20,9 +21,11 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (req.mode === 'navigate') {
     e.respondWith(caches.open(CACHE).then(async cache => {
-      const saved = await cache.match(req, {ignoreSearch: true}) || await cache.match('./index.html');
+      const url = new URL(req.url); url.search = ''; url.hash = '';
+      const key = url.pathname.endsWith('/') ? new URL('./index.html', url).href : url.href;
+      const saved = await cache.match(key) || await cache.match('./index.html');
       const net = fetch(req).then(res => {
-        if (res && res.ok) cache.put('./index.html', res.clone());
+        if (res && res.ok) cache.put(key, res.clone());
         return res;
       });
       const wait = new Promise(r => setTimeout(() => r(null), 3000));
@@ -32,8 +35,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.open(CACHE).then(async cache => {
-    const hit = await cache.match(req, {ignoreSearch: true}) ||
-      (req.mode === 'navigate' ? await cache.match('./index.html') : undefined);
+    const hit = await cache.match(req, {ignoreSearch: true});
     const net = fetch(req).then(res => {
       if (res && res.ok) cache.put(req, res.clone());
       return res;
